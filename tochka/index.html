@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ru" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Точка невозврата</title>
+<meta name="description" content="Сервис показывает, на каком этапе вовлечения находится человек и какие правовые механизмы выхода ему ещё доступны.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,600;0,700;1,7..72,400&family=Golos+Text:wght@400;500;600;700&family=PT+Sans+Narrow:wght@400;700&display=swap">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<!-- ====================== ШАПКА ====================== -->
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">Точка невозврата<span class="dot">.</span></div>
+      <div class="tagline">Где проходит граница, за которой уже не отыграть назад</div>
+      <div class="headtools">
+        <button class="btn icon" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">◐</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" aria-selected="true"  data-tab="check">Проверка переписки</button>
+      <button role="tab" aria-selected="false" data-tab="narrative">Карта нарративов</button>
+      <button role="tab" aria-selected="false" data-tab="teach">Преподавателям</button>
+      <button role="tab" aria-selected="false" data-tab="parents">Родителям</button>
+      <button role="tab" aria-selected="false" data-tab="law">Правовая база</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ====================== ВКЛАДКА: ПРОВЕРКА ====================== -->
+<div class="panel" id="tab-check">
+
+  <div id="statusbar" data-show="false" aria-live="polite">
+    <span class="sb-stage"></span>
+    <span class="sb-verdict"></span>
+    <a class="hint sb-up" href="#main">Наверх ↑</a>
+  </div>
+
+  <section class="block">
+    <p class="lead" style="margin-bottom:16px">
+      Вербовщик почти всегда убеждает, что выход закрыт: «ты уже взял деньги», «назад дороги нет».
+      В большинстве составов это неправда — закон прямо предусматривает освобождение от ответственности.
+      Вставьте переписку, и сервис покажет, на каком этапе вы находитесь и открыт ли выход.
+    </p>
+    <div class="stripe">
+      <span class="idx" aria-hidden="true">01</span>
+      <div><strong>Всё считается прямо в браузере.</strong> Переписка не отправляется на сервер, не сохраняется
+      и не передаётся третьим лицам. Закройте вкладку — данных не останется нигде.</div>
+    </div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><span class="label">Шаг 1</span><h2>Переписка</h2></div>
+    <p class="hint" style="margin-bottom:12px">
+      Вставьте текст, перетащите JSON-экспорт чата из Telegram Desktop или откройте демонстрационный пример.
+    </p>
+    <textarea id="input" aria-label="Текст переписки"
+      placeholder="Вставьте сюда переписку целиком — с именами отправителей или без них…"></textarea>
+
+    <div class="dropzone" id="dropzone">
+      Перетащите сюда файл <b>result.json</b> из экспорта Telegram — или нажмите, чтобы выбрать
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="analyze">Разобрать переписку</button>
+      <button class="btn ghost" id="demo">Открыть пример</button>
+      <button class="btn ghost" id="clear">Очистить</button>
+      <span class="hint">Ctrl + Enter — быстрый разбор</span>
+    </div>
+  </section>
+
+  <div id="results" hidden>
+
+    <section class="block card scale-shell">
+      <div class="sechead"><span class="label">Шаг 2</span><h2>Шкала невозврата</h2></div>
+      <p class="hint">
+        Шесть этапов вовлечения. Слева от пунктира закон ещё позволяет выйти без судимости,
+        справа — работают уже другие механизмы. Этап определяется по тому, что <em>сделано</em>,
+        а не по тому, что <em>предложено</em>.
+      </p>
+      <div class="scale">
+        <div class="scale-rule"></div>
+        <div class="threshold"><span>точка невозврата</span></div>
+        <div class="scale-track" id="scaleTrack"></div>
+      </div>
+      <p class="hint" style="margin-top:22px">
+        Автоопределение — подсказка, а не приговор. Уточните этап сами: это влияет на весь дальнейший разбор.
+      </p>
+      <div class="chiprow" id="stageChips"></div>
+    </section>
+
+    <section class="block"><div id="verdict"></div></section>
+
+    <section class="block card">
+      <div class="sechead"><span class="label">Шаг 3</span><h2>Что нашлось в переписке</h2></div>
+      <div id="markers"></div>
+    </section>
+
+    <section class="block card">
+      <div class="sechead"><span class="label">Шаг 4</span><h2>Как вас вели</h2></div>
+      <p class="hint" style="margin-bottom:16px">
+        Приёмы воздействия, распознанные в тексте. Это не оценка «экстремизм или нет» — это механика манипуляции.
+      </p>
+      <div class="tgrid" id="techniques"></div>
+    </section>
+
+    <section class="block card">
+      <div class="sechead"><span class="label">Шаг 5</span><h2>Какие нормы в игре</h2></div>
+      <p class="hint" style="margin-bottom:16px">
+        Нажмите на карточку, чтобы раскрыть разбор нормы. Подсвечены примечания,
+        дающие право на освобождение от ответственности.
+      </p>
+      <div class="agrid" id="articles"></div>
+    </section>
+
+    <section class="block card">
+      <div class="sechead"><span class="label">Шаг 6</span><h2>Что делать сейчас</h2></div>
+      <div id="actions"></div>
+    </section>
+
+    <section class="block card" id="genBlock">
+      <div class="sechead"><span class="label">Шаг 7</span><h2>Заявление о добровольном сообщении</h2></div>
+      <div class="warn" style="margin-bottom:16px">
+        <b>Прочитайте до того, как нажмёте кнопку.</b> Такое заявление — это одновременно признание.
+        Подавать его нужно с адвокатом, а не в одиночку. Документ ниже — заготовка для разговора
+        с защитником, а не готовый к подаче бланк.
+      </div>
+      <div class="fields">
+        <div class="field"><label for="fio">Фамилия, имя, отчество</label>
+          <input type="text" id="fio" placeholder="Иванов Иван Иванович"></div>
+        <div class="field"><label for="dob">Дата рождения</label>
+          <input type="text" id="dob" placeholder="01.01.2009"></div>
+        <div class="field"><label for="city">Город</label>
+          <input type="text" id="city" placeholder="Калининград"></div>
+        <div class="field"><label for="organ">Куда подаётся</label>
+          <input type="text" id="organ" placeholder="УФСБ России по Калининградской области"></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="gen">Сформировать текст</button>
+        <button class="btn" id="dlDocx" hidden>Скачать Word</button>
+        <button class="btn" id="dlPdf" hidden>Скачать PDF</button>
+        <button class="btn ghost" id="copy" hidden>Скопировать</button>
+      </div>
+      <pre class="doc" id="docOut" hidden></pre>
+    </section>
+
+    <!-- ---------- Шаг 8: обезличенная карточка схемы ---------- -->
+    <section class="block card" id="reportBlock">
+      <div class="sechead"><span class="label">Шаг 8 · по желанию</span><h2>Помочь другим не попасться</h2></div>
+
+      <p style="color:var(--ink-2);font-size:15px;max-width:66ch">
+        Схему, в которую попали вы, завтра предложат кому-то ещё. Если вы разрешите, сервис
+        отправит обезличенную карточку: какие приёмы применялись, на какой площадке, к какой
+        возрастной группе. Из таких карточек складывается описание работающих схем, которое
+        получают школы, родительские сообщества и органы профилактики — чтобы про новый приём
+        предупреждали до того, как на него попадётся следующий.
+      </p>
+
+      <p class="solidarity" id="solidarity" hidden></p>
+
+      <div class="stripe" style="margin-top:14px">
+        <span class="idx" aria-hidden="true">!</span>
+        <div><strong>Текст переписки не передаётся ни при каких условиях.</strong> Отправляются
+        только значения из списков ниже — свободного текста в карточке нет вообще. Ни ваше имя,
+        ни город, ни точное время, ни никнейм собеседника в карточку не попадают.
+        <button class="linklike" id="showLayers">Как устроено обезличивание</button></div>
+      </div>
+
+      <div class="fields" id="reportFields"></div>
+
+      <label class="checkrow" style="margin-top:16px">
+        <input type="checkbox" id="optNoise" checked>
+        <span><b>Добавить шум к признакам</b> — каждый признак с вероятностью 15 % будет
+        инвертирован. Отдельная карточка перестанет быть достоверной, а общая статистика
+        на больших числах восстановится с известной поправкой. Рекомендуем оставить включённым.</span>
+      </label>
+
+      <label class="checkrow">
+        <input type="checkbox" id="optConsent">
+        <span><b>Я разрешаю передать эту обезличенную карточку.</b> Я понимаю, что после отправки
+        отозвать её невозможно, потому что связи с отправителем не сохраняется.</span>
+      </label>
+
+      <div class="controls">
+        <button class="btn" id="previewCard">Показать, что именно отправится</button>
+        <button class="btn primary" id="queueCard" disabled>Положить в отложенный ящик</button>
+      </div>
+
+      <div id="outbox" class="outbox"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ====================== ВКЛАДКА: КАРТА НАРРАТИВОВ ====================== -->
+<div class="panel" id="tab-narrative" hidden>
+  <section class="block">
+    <div class="sechead"><span class="label">Медиаграмотность</span><h2>Карта нарративов</h2></div>
+    <p class="lead">
+      Двенадцать приёмов, из которых собирается почти любая вербовочная переписка. Карточки не привязаны
+      к конкретному делу — их можно раздать на уроке, разобрать по одной и попросить учеников найти пример
+      каждого приёма. Последняя карточка — ключевая: именно на ней держится вся схема.
+    </p>
+  </section>
+  <section class="block"><div class="tgrid" id="allTechniques"></div></section>
+</div>
+
+<!-- ====================== ВКЛАДКА: ПРЕПОДАВАТЕЛЯМ ====================== -->
+<div class="panel" id="tab-teach" hidden>
+
+  <section class="block">
+    <div class="sechead"><span class="label">Методика</span><h2>Преподавателям</h2></div>
+    <p class="lead">
+      Готовые занятия для трёх возрастных групп, игры, раздаточные материалы и протокол
+      на случай, если ребёнок расскажет о себе прямо на уроке. Всё построено на одном
+      принципе: профилактика работает не через страх, а через разбор механики. Подросток,
+      который увидел приём и понял, как тот на него действует, защищён лучше того,
+      которого напугали сроком.
+    </p>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Восемь правил, без которых занятие навредит</h3></div>
+    <p class="hint" style="margin-bottom:18px">
+      Это не общие пожелания. Каждое правило закрывает конкретную ошибку, из-за которой
+      профилактическое занятие даёт результат, обратный задуманному.
+    </p>
+    <div class="principles" id="principles"></div>
+  </section>
+
+  <section class="block">
+    <div class="sechead"><span class="label">Возрастные треки</span><h2>Три занятия</h2></div>
+    <p class="lead" style="margin-bottom:14px">
+      Разный возраст — не разная глубина одного и того же, а разные темы. В пятом классе
+      речь про незнакомого взрослого в игре, в девятом — про уголовную ответственность
+      и норму о добровольном отказе. План каждого занятия скачивается в Word.
+    </p>
+    <div id="tracks"></div>
+  </section>
+
+  <!-- ---------- Игра ---------- -->
+  <section class="block card" id="quizBlock">
+    <div class="sechead"><span class="label">Интерактив</span><h2>Детектор схемы</h2></div>
+
+    <div id="quizIntro">
+      <p style="color:var(--ink-2);font-size:15px;max-width:66ch">
+        Игра для проектора. На экране появляется фраза вербовщика — класс называет приём.
+        Десять вопросов, вопросы перемешиваются, так что провести можно дважды: в начале
+        занятия и в конце, чтобы увидеть разницу.
+      </p>
+      <p class="hint" style="margin-top:10px">
+        Играть можно командами: делите класс на две половины, ход по очереди, счёт на доске.
+      </p>
+      <div class="controls"><button class="btn primary" id="quizStart">Начать игру</button></div>
+    </div>
+
+    <div id="quizPlay" hidden>
+      <div class="quiz-top">
+        <span class="label" id="quizProgress"></span>
+        <span class="label" id="quizScore"></span>
+      </div>
+      <div class="quiz-track"><div class="quiz-bar" id="quizBar"></div></div>
+
+      <div class="quiz-phrase" id="quizPhrase"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback" hidden></div>
+      <div class="controls"><button class="btn primary" id="quizNext" hidden>Дальше</button></div>
+    </div>
+
+    <div id="quizDone" hidden>
+      <div class="quiz-result" id="quizResult"></div>
+      <p style="color:var(--ink-2);font-size:15px;max-width:60ch" id="quizComment"></p>
+      <div class="controls"><button class="btn" id="quizRestart">Сыграть ещё раз</button></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sechead"><span class="label">Игры</span><h2>Шесть активностей</h2></div>
+    <div class="tgrid" id="activities"></div>
+  </section>
+
+  <!-- ---------- Светофор ---------- -->
+  <section class="block card">
+    <div class="sechead"><span class="label">5–6 класс</span><h2>Карточки «Светофор сообщений»</h2></div>
+    <p class="hint" style="margin-bottom:16px">
+      Раздайте карточки или прочитайте вслух. Дети раскладывают на три группы. Ответы
+      подписаны для вас — при печати их лучше отрезать.
+    </p>
+    <div class="traffic" id="traffic"></div>
+  </section>
+
+  <!-- ---------- Мемы ---------- -->
+  <section class="block card">
+    <div class="sechead"><span class="label">Язык аудитории</span><h2>Мемы: пусть их сделают сами</h2></div>
+    <p style="color:var(--ink-2);font-size:15px;max-width:66ch" id="memeIntro"></p>
+
+    <div class="warn" style="margin:16px 0">
+      <b>Три запрета, которые надо озвучить до начала.</b>
+      <ul class="plain" id="memeRules" style="margin-top:8px"></ul>
+    </div>
+
+    <div class="label" style="margin-bottom:10px">Каркасы для задания</div>
+    <div class="meme-grid" id="memeFrames"></div>
+  </section>
+
+  <!-- ---------- Протокол ---------- -->
+  <section class="block card">
+    <div class="sechead"><span class="label">Самое важное</span><h2>Если ребёнок раскрылся на занятии</h2></div>
+    <p style="color:var(--ink-2);font-size:15px;max-width:66ch;margin-bottom:18px">
+      Рано или поздно на таком занятии кто-то скажет, что это происходит с ним. К этому
+      моменту нужно быть готовым заранее: то, что вы сделаете в первые пять минут,
+      влияет на исход сильнее, чем всё занятие.
+    </p>
+    <div id="protocol"></div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Раздаточные материалы</h3></div>
+    <p style="color:var(--ink-2);font-size:15px">
+      Колода из двенадцати карточек с приёмами: крупная фраза вербовщика, название приёма,
+      как он работает и что ему противопоставить. Печатается по две на лист, режется пополам.
+      Годится и для игры, и для школьного стенда.
+    </p>
+    <div class="controls">
+      <button class="btn primary" id="printDeck">Печать колоды приёмов</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ====================== ВКЛАДКА: РОДИТЕЛЯМ ====================== -->
+<div class="panel" id="tab-parents" hidden>
+  <section class="block">
+    <div class="sechead"><span class="label">Взрослым</span><h2>Если вы подозреваете, что ребёнка втягивают</h2></div>
+    <p class="lead">
+      С 19 ноября 2025 года ответственность за диверсию, содействие диверсионной деятельности, обучение
+      и участие в диверсионном сообществе наступает с четырнадцати лет. Разговор с подростком перестал быть
+      только воспитательным вопросом.
+    </p>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="sechead"><h3>Что должно насторожить</h3></div>
+      <ul class="plain">
+        <li>Появились деньги, происхождение которых он объясняет размыто: «подработка», «помог знакомому».</li>
+        <li>Криптокошелёк или новая карта, о которых вы не знали.</li>
+        <li>Резко включил автоудаление сообщений, стал уносить телефон, завёл вторую симку.</li>
+        <li>Новый «старший» контакт, которого он называет куратором или работодателем — и которого никогда не видел вживую.</li>
+        <li>Разговоры про «задание», «объект», «акцию» без конкретики.</li>
+        <li>Внезапные поездки в промзоны, к железной дороге, к подстанциям — иногда «просто погулять».</li>
+        <li>Тревожность после переписки, попытки узнать, «а что бывает несовершеннолетним».</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>Как начать разговор</h3></div>
+      <ul class="plain">
+        <li>Начните с того, что вы на его стороне и не будете наказывать за рассказанное. Подросток молчит не из упрямства, а потому что ему сказали, что выход закрыт.</li>
+        <li>Не требуйте телефон силой. Попросите показать переписку вместе.</li>
+        <li>Спросите про деньги прямо и спокойно: сколько, от кого, за что.</li>
+        <li>Скажите вслух главное: закон предусматривает освобождение от ответственности для того, кто сообщил вовремя. Это не утешение, это норма.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="block card" style="margin-top:14px">
+    <div class="sechead"><h3>Чего делать не нужно</h3></div>
+    <div class="warn" style="margin-bottom:12px">
+      <b>Не удаляйте переписку.</b> Первое желание родителя — стереть всё. Но переписка доказывает,
+      что ребёнка вовлекали, а не что он был инициатором. Удалив её, вы уничтожаете главный аргумент
+      защиты и попутно даёте повод говорить о сокрытии.
+    </div>
+    <ul class="plain">
+      <li>Не идите «объясниться» в правоохранительные органы без адвоката — ни сами, ни тем более с ребёнком.</li>
+      <li>Не пишите вербовщику и не пытайтесь его напугать. Это предупредит его и не поможет вам.</li>
+      <li>Не переводите разговор в наказание. Молчание ребёнка стоит дороже испорченных выходных.</li>
+      <li>Сделайте резервную копию переписки и зафиксируйте дату — экспорт чата, скриншоты, фотографии экрана другим устройством.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ====================== ВКЛАДКА: ПРАВОВАЯ БАЗА ====================== -->
+<div class="panel" id="tab-law" hidden>
+  <section class="block">
+    <div class="sechead"><span class="label">Методика</span><h2>На чём построен разбор</h2></div>
+    <p class="lead">
+      Сервис не выносит правовой оценки и не заменяет адвоката. Он сопоставляет признаки, найденные в тексте,
+      с диспозициями норм и показывает, какие механизмы освобождения от ответственности ещё доступны
+      на каждом этапе.
+    </p>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Ядро конструкции</h3></div>
+    <div class="agrid" id="coreLaw"></div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Остальные нормы в базе</h3></div>
+    <div class="agrid" id="allArticles"></div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Что сервис собирает и что с этим происходит</h3></div>
+    <p style="color:var(--ink-2);font-size:15px">
+      Текст переписки не сохраняется и не передаётся никуда — весь разбор выполняется в вашем
+      браузере. По вашему отдельному разрешению может уйти обезличенная карточка схемы: этап,
+      набор приёмов, площадка, возрастная группа, канал оплаты, тип объекта. Свободного текста
+      в ней нет ни в одном поле, и перед отправкой вам показывают её содержимое целиком.
+    </p>
+    <p style="color:var(--ink-2);font-size:15px;margin-top:10px">
+      Из этих карточек строится статистика методов. Она не публикуется в открытом доступе
+      и не показывается на этом сайте: человеку, который ищет помощь, не нужно видеть
+      отчётность. Витрина доступна органам профилактики, образовательным организациям
+      и оператору базы в <a href="analytics.html">служебном разделе</a>.
+    </p>
+    <p style="color:var(--ink-2);font-size:15px;margin-top:10px">
+      Оператором базы должен быть университет или некоммерческая организация — не тот, кто
+      получает выгрузку. Данные самозаявленные: это инструмент профилактики, а не источник
+      доказательств и не основание для процессуальных действий.
+    </p>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Почему сервис не просит доступ к вашему Telegram</h3></div>
+    <p style="color:var(--ink-2);font-size:15px">
+      У Telegram нет механизма «разрешить приложению читать переписку»: бот видит только пересланные ему
+      сообщения, кнопка входа отдаёт лишь имя и идентификатор, а полный доступ к чатам возможен только через
+      передачу номера телефона и кода из СМС — то есть через передачу аккаунта.
+    </p>
+    <p style="color:var(--ink-2);font-size:15px;margin-top:10px">
+      Мы сознательно не используем этот путь. Продукт, который учит подростка не отдавать доступ незнакомцам,
+      не может сам начинаться с просьбы отдать доступ. Плюс переписка содержит персональные данные второго
+      участника, которого никто не спрашивал, а выгрузка чата целиком означала бы, что сервис хранит у себя
+      потенциально запрещённые материалы. Поэтому — только то, что человек передал осознанно, и только в браузере.
+    </p>
+  </section>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Прототип создан в рамках Летней школы права БФУ им. И. Канта. Материал носит информационный характер,
+    не является юридической консультацией и не заменяет обращение к адвокату. Редакции норм приведены
+    по состоянию на 25 августа 2026 года; карточки с пометкой «требует сверки» перед использованием
+    необходимо проверить по действующей редакции кодекса.
+  </div>
+</footer>
+
+<!-- Колода приёмов. На экране скрыта, показывается только при печати.
+     Обязана быть прямым потомком body: правило печати скрывает всех
+     прямых потомков, кроме неё. -->
+<div id="deck"></div>
+
+<!-- ====================== ВИДЖЕТЫ ====================== -->
+<button id="panic" title="Мгновенно закрыть сервис">Быстро закрыть <span class="kbd">Esc Esc</span></button>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<div class="modal-back" id="modal-back" hidden role="dialog" aria-modal="true">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/analyze.js"></script>
+<script src="js/export.js"></script>
+<script src="js/report.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/aggregate-demo.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script src="js/teach.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+/* ==========================================================================
+   tokens.css — единственное место, где живут цвета, шрифты и отступы.
+   Меняете здесь — меняется весь сайт. Ничего не хардкодьте в других файлах.
+   ========================================================================== */
+
+:root {
+  /* --- Палитра: приглушённая, «кабинетная». Ничего кричащего.
+         Зелёно-серая бумага + глубокий бирюзовый как единственный акцент.
+         Охра и кирпич — только сигнальные, появляются редко. --- */
+  --ground:       #EDF0EE;  /* фон страницы */
+  --surface:      #FFFFFF;  /* карточки */
+  --surface-2:    #F5F7F6;  /* поля ввода, вложенные блоки */
+  --surface-3:    #E7EBE9;  /* полосы, разделители-заливки */
+  --ink:          #131E1B;  /* основной текст */
+  --ink-2:        #33423E;  /* вторичный текст */
+  --muted:        #5E6C68;  /* подписи, лейблы */
+  --line:         #D3DAD7;  /* тонкие границы */
+  --line-strong:  #B5C0BC;  /* заметные границы, поля ввода */
+
+  --accent:       #0D6B5B;  /* бирюзовый: «выход открыт», основные действия */
+  --accent-soft:  #DCEBE6;
+  --amber:        #9C6A14;  /* охра: «выход сужается» */
+  --amber-soft:   #F5E9D3;
+  --critical:     #9E2B22;  /* кирпич: «точка пройдена». Используется скупо */
+  --critical-soft:#F6E1DE;
+  --on-accent:    #FFFFFF;  /* текст на акцентной заливке */
+
+  --shadow-1: 0 1px 2px rgba(19,30,27,.05);
+  --shadow-2: 0 1px 2px rgba(19,30,27,.06), 0 8px 24px -12px rgba(19,30,27,.18);
+  --shadow-3: 0 4px 12px rgba(19,30,27,.10), 0 24px 48px -20px rgba(19,30,27,.28);
+
+  /* --- Типографика --- */
+  --font-display: Literata, Georgia, "Times New Roman", serif;
+  --font-body:    "Golos Text", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-label:   "PT Sans Narrow", "Arial Narrow", Arial, sans-serif;
+
+  /* Шкала кегля. Не выходите за неё — иначе страница «поедет». */
+  --t-xs:   12px;
+  --t-sm:   13.5px;
+  --t-base: 16px;
+  --t-md:   17px;
+  --t-lg:   19px;
+  --t-xl:   21px;
+  --t-2xl:  24px;
+  --t-3xl:  30px;
+
+  /* --- Ритм и геометрия --- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 22px; --sp-6: 28px; --sp-7: 40px; --sp-8: 56px;
+  --radius:    4px;
+  --radius-lg: 8px;
+  --radius-pill: 100px;
+  --measure: 66ch;          /* комфортная длина строки */
+  --wrap: 1060px;           /* ширина контентной колонки */
+
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --dur: .18s;
+}
+
+/* --- Тёмная тема через системную настройку.
+       Guard :not([data-theme="light"]) нужен, чтобы ручной выбор «светлая»
+       побеждал тёмную ОС. --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:       #0C1513;
+    --surface:      #131F1C;
+    --surface-2:    #182724;
+    --surface-3:    #1E2E2A;
+    --ink:          #E4EAE7;
+    --ink-2:        #C2CECA;
+    --muted:        #8FA09C;
+    --line:         #22302C;
+    --line-strong:  #33443F;
+    --accent:       #3FBBA2;
+    --accent-soft:  #12302A;
+    --amber:        #DCA24B;
+    --amber-soft:   #312513;
+    --critical:     #E8776A;
+    --critical-soft:#331817;
+    --on-accent:    #08211D;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-2: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    --shadow-3: 0 4px 12px rgba(0,0,0,.5), 0 24px 48px -20px rgba(0,0,0,.75);
+  }
+}
+
+/* --- Тёмная тема выбрана вручную (переключатель в шапке). --- */
+:root[data-theme="dark"] {
+  --ground:       #0C1513;
+  --surface:      #131F1C;
+  --surface-2:    #182724;
+  --surface-3:    #1E2E2A;
+  --ink:          #E4EAE7;
+  --ink-2:        #C2CECA;
+  --muted:        #8FA09C;
+  --line:         #22302C;
+  --line-strong:  #33443F;
+  --accent:       #3FBBA2;
+  --accent-soft:  #12302A;
+  --amber:        #DCA24B;
+  --amber-soft:   #312513;
+  --critical:     #E8776A;
+  --critical-soft:#331817;
+  --on-accent:    #08211D;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.35);
+  --shadow-2: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  --shadow-3: 0 4px 12px rgba(0,0,0,.5), 0 24px 48px -20px rgba(0,0,0,.75);
+}

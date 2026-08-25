@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Витрина схем — служебный доступ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,600;0,700;1,7..72,400&family=Golos+Text:wght@400;500;600;700&family=PT+Sans+Narrow:wght@400;700&display=swap">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">Витрина схем<span class="dot">.</span></div>
+      <div class="tagline">Служебный раздел сервиса «Точка невозврата»</div>
+      <div class="headtools">
+        <a class="btn" href="index.html">К сервису</a>
+        <button class="btn icon" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">◐</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ---------- Экран доступа ---------- -->
+<div id="gate">
+  <section class="block card" style="max-width:620px;margin:40px auto 0">
+    <div class="sechead"><span class="label">Доступ</span><h2>Служебный раздел</h2></div>
+    <p style="color:var(--ink-2);font-size:15px">
+      Витрина предназначена для органов профилактики, образовательных организаций
+      и оператора базы. Обычным пользователям сервиса она не показывается: человек,
+      который ищет помощь, не должен первым делом видеть дашборд с отчётностью.
+    </p>
+    <div class="fields" style="grid-template-columns:1fr">
+      <div class="field">
+        <label for="pass">Кодовое слово</label>
+        <input type="text" id="pass" autocomplete="off" placeholder="выдаётся оператором базы">
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="enter">Войти</button>
+    </div>
+    <p class="hint" style="margin-top:16px">
+      Подсказка для демонстрации: <b>profilaktika</b>
+    </p>
+    <div class="stripe" style="margin-top:18px;border-left-color:var(--amber)">
+      <span class="idx" aria-hidden="true" style="color:var(--amber)">!</span>
+      <div>Это разграничение доступа, а не защита тайны. Проверка кодового слова
+      выполняется в браузере, и обойти её тривиально. Так и задумано: за ней
+      нет ничего секретного — только агрегаты, по которым человека определить
+      нельзя. Она нужна, чтобы витрина не попадалась на глаза тому, кто пришёл
+      за помощью. В рабочем развёртывании доступ закрывается на стороне сервера.</div>
+    </div>
+  </section>
+</div>
+
+<!-- ---------- Витрина ---------- -->
+<div id="stats" hidden>
+
+  <section class="block">
+    <div class="sechead"><span class="label">Витрина</span><h2>Аналитика схем</h2></div>
+    <p class="lead">
+      Здесь нет ни одного человека — только методы: какие приёмы применяются, где, к кому
+      и как часто. Витрина обновляется раз в неделю, а не в реальном времени, чтобы
+      по появлению новой строки нельзя было отследить конкретное обращение.
+    </p>
+  </section>
+
+  <div class="stripe" id="statsMeta" style="margin-bottom:18px"></div>
+
+  <section class="block"><div class="tiles" id="statTiles"></div></section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Сколько карточек поступает</h3></div>
+    <p class="hint">По неделям. Рост — это в том числе рост осведомлённости о сервисе, а не только рост числа схем.</p>
+    <div class="chart" id="chartWeekly"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <div class="sechead"><h3>Какие приёмы применяют</h3></div>
+      <p class="hint">Сколько карточек содержит признак. Один случай обычно содержит несколько приёмов.</p>
+      <div class="chart" id="chartTech"></div>
+      <details class="tabledrop"><summary>Показать таблицей</summary><div id="tableTech"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>Где происходит контакт</h3></div>
+      <p class="hint">Площадка, на которой началось общение.</p>
+      <div class="chart" id="chartPlatform"></div>
+      <details class="tabledrop"><summary>Показать таблицей</summary><div id="tablePlatform"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>Кого вовлекают</h3></div>
+      <p class="hint">Возрастная группа со слов обратившегося.</p>
+      <div class="chart" id="chartAge"></div>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>На каком этапе обращаются</h3></div>
+      <p class="hint">Ключевой показатель профилактики: чем левее пик, тем раньше люди останавливаются.</p>
+      <div class="chart" id="chartStage"></div>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>Чем платят</h3></div>
+      <p class="hint">Канал, через который предлагали или переводили деньги.</p>
+      <div class="chart" id="chartPayment"></div>
+    </section>
+
+    <section class="card">
+      <div class="sechead"><h3>Какие объекты фигурируют</h3></div>
+      <p class="hint">Тип объекта, если он обсуждался в переписке.</p>
+      <div class="chart" id="chartTarget"></div>
+    </section>
+  </div>
+
+  <section class="block card" style="margin-top:14px">
+    <div class="sechead"><h3>География</h3></div>
+    <p class="hint">Федеральный округ. Город и субъект не собираются вообще — этого уровня достаточно для профилактики и недостаточно для поиска человека.</p>
+    <div class="chart" id="chartOkrug"></div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Что передаётся по запросу</h3></div>
+    <p style="color:var(--ink-2);font-size:15px">
+      Постоянно доступна эта витрина и её машиночитаемая версия. По официальному запросу
+      формируется выгрузка за период: те же агрегаты плюс пояснительная записка о методике,
+      величине шума и применённой поправке.
+    </p>
+    <p style="color:var(--ink-2);font-size:15px;margin-top:10px">
+      Чего нельзя получить ни по запросу, ни по судебному решению: текст переписки, никнейм
+      вербовщика, город, точное время обращения, сведения о конкретном человеке. Не потому что
+      оператор откажет, а потому что этих данных не существует — они не собираются и не хранятся.
+      Оператором базы должен быть университет или некоммерческая организация: если базу ведёт
+      та же структура, которая получает выгрузку, доверие к сервису и его наполняемость исчезают.
+    </p>
+    <div class="controls">
+      <button class="btn" id="exportJson">Выгрузить витрину в JSON</button>
+      <button class="btn" id="exportCsv">Выгрузить в CSV</button>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Данные самозаявленные. Витрина — инструмент профилактики, а не источник доказательств
+    и не основание для процессуальных действий. Прототип Летней школы права БФУ им. И. Канта.
+  </div>
+</footer>
+
+<div id="toasts" aria-live="polite"></div>
+<div class="modal-back" id="modal-back" hidden role="dialog" aria-modal="true">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/export.js"></script>
+<script src="js/report.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/aggregate-demo.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/analytics-page.js"></script>
+</body>
+</html>
