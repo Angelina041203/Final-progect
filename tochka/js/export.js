@@ -143,25 +143,89 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  /* ---------- 3. DOCX ------------------------------------------------------ */
-  TN.makeDocx = function (paras) {
-    var body = paras.map(function (p) {
-      if (p.spacer) return "<w:p/>";
-      var jc = p.a === "right" ? "right" : p.a === "center" ? "center" : "both";
-      var rpr = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
-                '<w:sz w:val="24"/><w:szCs w:val="24"/>' + (p.b ? "<w:b/>" : "");
-      return '<w:p><w:pPr><w:jc w:val="' + jc + '"/>' +
-             '<w:spacing w:after="140" w:line="300" w:lineRule="auto"/>' +
-             "<w:rPr>" + rpr + "</w:rPr></w:pPr>" +
-             "<w:r><w:rPr>" + rpr + '</w:rPr><w:t xml:space="preserve">' + xmlEsc(p.t) + "</w:t></w:r></w:p>";
+  /* ---------- 3. DOCX ------------------------------------------------------
+     Общая часть (пакет, абзац) переиспользуется заявлением, планом урока
+     и печатными карточками — второй генератор не пишем нигде.
+     -------------------------------------------------------------------------- */
+  function docxRunProps(p) {
+    return '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
+      '<w:sz w:val="' + (p.size || 24) + '"/><w:szCs w:val="' + (p.size || 24) + '"/>' +
+      (p.b ? "<w:b/>" : "") + (p.i ? "<w:i/>" : "") +
+      (p.color ? '<w:color w:val="' + p.color + '"/>' : "");
+  }
+
+  // Тот же **жирный**, что и на экране (UI.linkTerms) — только вместо
+  // <strong> получаются отдельные <w:r> с <w:b/>. Строка без ** превращается
+  // в один run, так что для старых вызовов (заявление, карточки) ничего
+  // не меняется.
+  function splitBold(text) {
+    var out = [], re = /\*\*([^*]+)\*\*/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push({ t: text.slice(last, m.index), b: false });
+      out.push({ t: m[1], b: true });
+      last = re.lastIndex;
+    }
+    if (last < text.length || !out.length) out.push({ t: text.slice(last), b: false });
+    return out;
+  }
+
+  function docxPara(p) {
+    if (p.spacer) return "<w:p/>";
+    var jc = p.a === "right" ? "right" : p.a === "center" ? "center" : p.a === "left" ? "left" : "both";
+    var runs = splitBold(String(p.t)).map(function (seg) {
+      var rpr = docxRunProps({ size: p.size, b: p.b || seg.b, i: p.i, color: p.color });
+      return "<w:r><w:rPr>" + rpr + '</w:rPr><w:t xml:space="preserve">' + xmlEsc(seg.t) + "</w:t></w:r>";
     }).join("");
+    return '<w:p><w:pPr><w:jc w:val="' + jc + '"/>' +
+           '<w:spacing w:after="' + (p.after != null ? p.after : 140) + '" w:line="300" w:lineRule="auto"/>' +
+           (p.indent ? '<w:ind w:firstLine="' + p.indent + '"/>' : "") +
+           "</w:pPr>" + runs + "</w:p>";
+  }
+
+  /**
+   * «Прямоугольник» для важной мысли — таблица 1×1 с цветной левой полосой
+   * и заливкой, тот же приём, что и контур карточек ниже. accent — HEX без
+   * «#»; fill — заливка ячейки, тоже без «#».
+   */
+  function docxCallout(paras, widthTwips, accent, fill) {
+    var content = paras.map(docxPara).join("");
+    return '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblLayout w:type="fixed"/><w:tblBorders>' +
+      '<w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/>' +
+      '<w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="' + widthTwips + '"/></w:tblGrid>' +
+      "<w:tr><w:tc><w:tcPr>" +
+      '<w:tcW w:w="' + widthTwips + '" w:type="dxa"/>' +
+      "<w:tcBorders>" +
+      borderSide("top", "single", "6", accent) + borderSide("bottom", "single", "6", accent) +
+      borderSide("right", "single", "6", accent) + borderSide("left", "single", "24", accent) +
+      "</w:tcBorders>" +
+      '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' +
+      '<w:tcMar><w:top w:w="160" w:type="dxa"/><w:left w:w="240" w:type="dxa"/>' +
+      '<w:bottom w:w="160" w:type="dxa"/><w:right w:w="220" w:type="dxa"/></w:tcMar>' +
+      "</w:tcPr>" + content + "</w:tc></w:tr></w:tbl>";
+  }
+
+  /**
+   * Собирает .docx из готового XML тела документа.
+   * opts.footer  — текст колонтитула (мелкая техническая сноска снизу
+   *                каждой страницы); без него колонтитула нет вообще —
+   *                заявление о добровольном сообщении им не обрастает.
+   * opts.pgMar   — свои поля страницы (XML <w:pgMar .../>), иначе поля
+   *                как у заявления (левое 3 см под подшивку).
+   */
+  function buildDocxPackage(bodyXml, opts) {
+    opts = opts || {};
+    var hasFooter = !!opts.footer;
+    var pgMar = opts.pgMar ||
+      '<w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="708" w:footer="708" w:gutter="0"/>';
 
     var document_xml =
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
-      body +
-      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
-      '<w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="708" w:footer="708" w:gutter="0"/>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+      (hasFooter ? ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' : "") +
+      "><w:body>" + bodyXml +
+      "<w:sectPr>" + (hasFooter ? '<w:footerReference w:type="default" r:id="rIdFooter"/>' : "") +
+      '<w:pgSz w:w="11906" w:h="16838"/>' + pgMar +
       "</w:sectPr></w:body></w:document>";
 
     var content_types =
@@ -170,6 +234,7 @@
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
       '<Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      (hasFooter ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : "") +
       "</Types>";
 
     var rels =
@@ -178,11 +243,147 @@
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
       "</Relationships>";
 
-    return makeZip([
+    var files = [
       { name: "[Content_Types].xml", data: TE.encode(content_types) },
       { name: "_rels/.rels",         data: TE.encode(rels) },
       { name: "word/document.xml",   data: TE.encode(document_xml) }
-    ]);
+    ];
+
+    if (hasFooter) {
+      var footer_xml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        docxPara({ t: opts.footer, a: "center", size: 15, color: "8A8A8A", after: 0 }) +
+        "</w:ftr>";
+      var docRels =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' +
+        "</Relationships>";
+      files.push({ name: "word/footer1.xml", data: TE.encode(footer_xml) });
+      files.push({ name: "word/_rels/document.xml.rels", data: TE.encode(docRels) });
+    }
+
+    return makeZip(files);
+  }
+
+  var DOCX_CONTENT_W = 9355; // 11906 − 1701 − 850: ширина текста при полях заявления/плана по умолчанию
+
+  TN.makeDocx = function (paras, opts) {
+    var body = paras.map(function (p) {
+      // {callout: [...]} — важная мысль в прямоугольнике (полоса слева + заливка)
+      // вместо обычного абзаца. Остальные поля абзаца ведут себя как раньше.
+      return p.callout ? docxCallout(p.callout, DOCX_CONTENT_W, p.accent || "0D6B5B", p.fill || "F5F7F6") : docxPara(p);
+    }).join("");
+    return buildDocxPackage(body, opts);
+  };
+
+  /* ---------- 3a. DOCX: печатные карточки -----------------------------------
+     Настоящая раскладка для печати и вырезания, а не список абзацев:
+     таблица на всю ширину страницы, одна карточка — одна ячейка-строка
+     с лёгким пунктирным контуром (это линия для ножниц, поэтому она
+     нарочно светлая — не рамка-акцент). Между карточками — пустая строка
+     без контура, для отступа. Высота карточки и поля — 126 мм / 12 мм,
+     те же числа, что и у экранной версии на печать (main.css, #deck).
+     -------------------------------------------------------------------------- */
+  var TWIPS_PER_MM = 56.6929;
+  function mmToTwips(n) { return Math.round(n * TWIPS_PER_MM); }
+
+  function borderSide(tag, val, sz, color) {
+    return "<w:" + tag + ' w:val="' + val + '" w:sz="' + sz + '" w:space="0" w:color="' + color + '"/>';
+  }
+
+  var CUT_VAL = "dashed", CUT_SZ = "4", CUT_COLOR = "B0B8BC";       // внешний контур — между карточками
+  var SPLIT_VAL = "dashed", SPLIT_SZ = "6", SPLIT_COLOR = "8A939A"; // внутренний разрез — между зонами одной карточки
+
+  /**
+   * Одна зона карточки (ячейка таблицы). opts.topCut/opts.bottomCut — можно
+   * переопределить конкретную сторону (для внутреннего разреза между зонами);
+   * opts.accent — цветная полоса слева вместо пунктира (категория светофора).
+   */
+  function zoneCellXml(lines, widthTwips, opts) {
+    opts = opts || {};
+    var borders =
+      (opts.topCut || borderSide("top", CUT_VAL, CUT_SZ, CUT_COLOR)) +
+      (opts.bottomCut || borderSide("bottom", CUT_VAL, CUT_SZ, CUT_COLOR)) +
+      borderSide("right", CUT_VAL, CUT_SZ, CUT_COLOR) +
+      (opts.accent ? borderSide("left", "single", "20", opts.accent) : borderSide("left", CUT_VAL, CUT_SZ, CUT_COLOR));
+
+    var content = lines.map(function (ln) {
+      return docxPara({
+        t: ln.t, b: ln.b, i: ln.i, a: ln.a || (opts.center ? "center" : "left"),
+        size: ln.size || 22, color: ln.color, after: ln.after != null ? ln.after : 80
+      });
+    }).join("");
+
+    return '<w:tc><w:tcPr><w:tcW w:w="' + widthTwips + '" w:type="dxa"/>' +
+      "<w:tcBorders>" + borders + "</w:tcBorders>" +
+      '<w:tcMar><w:top w:w="220" w:type="dxa"/><w:left w:w="320" w:type="dxa"/>' +
+      '<w:bottom w:w="220" w:type="dxa"/><w:right w:w="260" w:type="dxa"/></w:tcMar>' +
+      '<w:vAlign w:val="center"/></w:tcPr>' + content + "</w:tc>";
+  }
+
+  function spacerRowXml(widthTwips, heightTwips) {
+    return '<w:tr><w:trPr><w:trHeight w:val="' + heightTwips + '" w:hRule="exact"/><w:cantSplit/></w:trPr>' +
+      '<w:tc><w:tcPr><w:tcW w:w="' + widthTwips + '" w:type="dxa"/>' +
+      '<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>' +
+      "</w:tcPr><w:p/></w:tc></w:tr>";
+  }
+
+  /**
+   * Карточка из двух зон одна под другой, с отдельной линией разреза между
+   * ними: верхняя (child) — крупно, по центру, для ребёнка; нижняя (teacher) —
+   * мельче, для учителя. Обе линии — и внешний контур карточки, и внутренний
+   * разрез — пунктирные, но внутренняя чуть заметнее, чтобы не перепутать,
+   * где резать «по одной штуке», а где — «пополам».
+   */
+  function twoZoneRows(card, widthTwips, childH, teacherH) {
+    var splitBottom = borderSide("bottom", SPLIT_VAL, SPLIT_SZ, SPLIT_COLOR);
+    var splitTop = borderSide("top", SPLIT_VAL, SPLIT_SZ, SPLIT_COLOR);
+    var childRow = '<w:tr><w:trPr><w:trHeight w:val="' + childH + '" w:hRule="atLeast"/><w:cantSplit/></w:trPr>' +
+      zoneCellXml(card.child, widthTwips, { center: true, bottomCut: splitBottom }) + "</w:tr>";
+    var teacherRow = '<w:tr><w:trPr><w:trHeight w:val="' + teacherH + '" w:hRule="atLeast"/><w:cantSplit/></w:trPr>' +
+      zoneCellXml(card.teacher, widthTwips, { accent: card.accent, topCut: splitTop }) + "</w:tr>";
+    return childRow + teacherRow;
+  }
+
+  /**
+   * @param {Array<{child: Array<object>, teacher: Array<object>, accent?: string}>} cards
+   *   child/teacher — абзацы зоны (как docxPara: t, b, i, size, color, a).
+   *   accent — HEX без «#» для цветной полосы слева в зоне учителя
+   *   (категория светофора); без него — обычный пунктир.
+   * @param {{title?, subtitle?, footer?, cardHeightMm?, childShare?, gapMm?, marginMm?}} opts
+   *   childShare — доля высоты карточки под зону ребёнка, по умолчанию 0.6.
+   */
+  TN.makeDocxCards = function (cards, opts) {
+    opts = opts || {};
+    var pageW = 11906; // A4, twips
+    var margin = mmToTwips(opts.marginMm || 12);
+    var width = pageW - margin * 2;
+    var cardH = mmToTwips(opts.cardHeightMm || 126);
+    var childShare = opts.childShare != null ? opts.childShare : 0.6;
+    var childH = Math.round(cardH * childShare);
+    var teacherH = cardH - childH;
+    var gapH = mmToTwips(opts.gapMm || 6);
+
+    var rows = cards.map(function (card, i) {
+      var pair = twoZoneRows(card, width, childH, teacherH);
+      return i < cards.length - 1 ? pair + spacerRowXml(width, gapH) : pair;
+    }).join("");
+
+    var body =
+      (opts.title ? docxPara({ t: opts.title, a: "center", b: true, size: 26, after: 60 }) : "") +
+      (opts.subtitle ? docxPara({ t: opts.subtitle, a: "center", size: 18, color: "5E6C68", after: 220 }) : "") +
+      '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblLayout w:type="fixed"/><w:tblBorders>' +
+      '<w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/>' +
+      '<w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="' + width + '"/></w:tblGrid>' +
+      rows + "</w:tbl><w:p/>";
+
+    var pgMar = '<w:pgMar w:top="' + margin + '" w:right="' + margin + '" w:bottom="' + margin +
+      '" w:left="' + margin + '" w:header="708" w:footer="708" w:gutter="0"/>';
+
+    return buildDocxPackage(body, { footer: opts.footer, pgMar: pgMar });
   };
 
   /* ---------- 4. PDF ------------------------------------------------------- */
@@ -287,7 +488,91 @@
     });
   };
 
-  /* ---------- 5. Отдача файла пользователю -------------------------------- */
+  /* ---------- 5. XLSX ------------------------------------------------------
+     Как и DOCX/PDF выше — вручную собранный ZIP (метод store) из минимального
+     набора частей OOXML: книга, релейшены, по листу на sheet. Строки — как
+     inline-строки (t="inlineStr"), без sharedStrings.xml — на объём витрины
+     этого достаточно, а частей в архиве меньше.
+     ------------------------------------------------------------------------- */
+  function colLetter(i) {
+    var s = "", n = i + 1;
+    while (n > 0) {
+      var m = (n - 1) % 26;
+      s = String.fromCharCode(65 + m) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function xlsxSheetXml(rows) {
+    var body = rows.map(function (row, ri) {
+      var cells = row.map(function (val, ci) {
+        var ref = colLetter(ci) + (ri + 1);
+        if (typeof val === "number") return '<c r="' + ref + '"><v>' + val + "</v></c>";
+        return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(val) + "</t></is></c>";
+      }).join("");
+      return '<row r="' + (ri + 1) + '">' + cells + "</row>";
+    }).join("");
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      "<sheetData>" + body + "</sheetData></worksheet>";
+  }
+
+  /**
+   * @param {Array<{name: string, rows: Array<Array<string|number>>}>} sheets
+   */
+  TN.makeXlsx = function (sheets) {
+    var sheetTags = sheets.map(function (s, i) {
+      return '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+    }).join("");
+    var workbook_xml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      "<sheets>" + sheetTags + "</sheets></workbook>";
+
+    var wbRelTags = sheets.map(function (s, i) {
+      return '<Relationship Id="rId' + (i + 1) + '" ' +
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" ' +
+        'Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+    }).join("");
+    var workbook_rels =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      wbRelTags + "</Relationships>";
+
+    var overrideTags = sheets.map(function (s, i) {
+      return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ' +
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join("");
+    var content_types =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      overrideTags + "</Types>";
+
+    var rels =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      "</Relationships>";
+
+    var files = [
+      { name: "[Content_Types].xml", data: TE.encode(content_types) },
+      { name: "_rels/.rels", data: TE.encode(rels) },
+      { name: "xl/workbook.xml", data: TE.encode(workbook_xml) },
+      { name: "xl/_rels/workbook.xml.rels", data: TE.encode(workbook_rels) }
+    ];
+    sheets.forEach(function (s, i) {
+      files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", data: TE.encode(xlsxSheetXml(s.rows)) });
+    });
+
+    return makeZip(files);
+  };
+
+  /* ---------- 6. Отдача файла пользователю -------------------------------- */
   TN.saveFile = function (filename, data, mime) {
     var blob = data instanceof Blob ? data : new Blob([data], { type: mime || "application/octet-stream" });
     var url = URL.createObjectURL(blob);

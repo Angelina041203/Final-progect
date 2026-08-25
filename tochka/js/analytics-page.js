@@ -94,15 +94,42 @@
     $("#tableTech").appendChild(TN.charts.table(data.techniques, ["Приём", "Карточек"]));
     $("#tablePlatform").innerHTML = "";
     $("#tablePlatform").appendChild(TN.charts.table(data.platforms, ["Площадка", "Карточек"]));
+
+    // Настоящий выбор таймфрейма считает сервер по дате карточки (см.
+    // server.js: ?from=&to=). У демо-данных даты по карточке нет, только
+    // готовая недельная динамика за фиксированный период — честнее
+    // отключить выбор, чем молча показывать один и тот же срез.
+    $("#periodSelect").disabled = m.demo;
+    $("#periodHint").hidden = !m.demo;
   }
 
-  function loadStats() {
+  /* ---------- 2a. Таймфрейм --------------------------------------------------
+     from/to — YYYY-MM-DD, включительно. Без аргументов — за всё время.
+     -------------------------------------------------------------------------- */
+  function isoDaysAgo(n) {
+    var d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadStats(from, to) {
     if (!TN.report.CONFIG.endpoint) { renderStats(TN.AGGREGATE_DEMO); return; }
-    fetch(TN.report.CONFIG.endpoint.replace(/\/report$/, "/aggregate"), { cache: "no-store" })
+    var url = TN.report.CONFIG.endpoint.replace(/\/report$/, "/aggregate");
+    var qs = [];
+    if (from) qs.push("from=" + encodeURIComponent(from));
+    if (to) qs.push("to=" + encodeURIComponent(to));
+    if (qs.length) url += "?" + qs.join("&");
+    fetch(url, { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(renderStats)
       .catch(function () { renderStats(TN.AGGREGATE_DEMO); });
   }
+
+  $("#periodSelect").addEventListener("change", function () {
+    var days = this.value;
+    if (!days) { loadStats(); return; }
+    loadStats(isoDaysAgo(Number(days)), isoDaysAgo(0));
+  });
 
   /* ---------- 3. Выгрузки --------------------------------------------------- */
   $("#exportJson").addEventListener("click", function () {
@@ -125,6 +152,41 @@
     }).join("\r\n");
     TN.saveFile("analitika-shem.csv", csv, "text/csv;charset=utf-8");
     UI.toast("Витрина выгружена в CSV");
+  });
+
+  $("#exportXlsx").addEventListener("click", function () {
+    if (!agg) return;
+    var m = agg.meta;
+
+    var summary = [
+      ["Показатель", "Значение"],
+      ["Период", m.period],
+      ["Обновлено", m.updated],
+      ["Всего карточек", m.total],
+      ["Порог k-анонимности", m.k],
+      ["Скрыто срезов как малочисленные", m.suppressed],
+      ["Доля карточек с шумом, %", m.noiseShare],
+      ["Примечание", m.note]
+    ];
+
+    var stats = [["Раздел", "Значение", "Карточек"]];
+    [["Приёмы", "techniques"], ["Площадки", "platforms"], ["Возраст", "ages"],
+     ["Этапы", "stages"], ["Оплата", "payment"], ["Объекты", "targets"], ["Округа", "okrug"]]
+      .forEach(function (pair) {
+        agg[pair[1]].forEach(function (d) { stats.push([pair[0], d.label, d.value]); });
+      });
+
+    var weekly = [["Неделя", "Карточек"]];
+    agg.weekly.forEach(function (w) { weekly.push([w.x || "", w.y]); });
+
+    var bytes = TN.makeXlsx([
+      { name: "Сводка", rows: summary },
+      { name: "Показатели", rows: stats },
+      { name: "Динамика", rows: weekly }
+    ]);
+    TN.saveFile("analitika-shem.xlsx", bytes,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    UI.toast("Витрина выгружена в Excel");
   });
 
   /* ---------- 4. Старт ------------------------------------------------------ */

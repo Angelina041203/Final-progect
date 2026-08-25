@@ -31,11 +31,14 @@
    * равно экранируем, чтобы правка data.js не могла сломать разметку.
    */
   UI.linkTerms = function (raw) {
-    return escapeHtml(raw).replace(/\{([^}]+)\}/g, function (_, word) {
+    var html = escapeHtml(raw).replace(/\{([^}]+)\}/g, function (_, word) {
       var key = word.toLowerCase();
       if (!TN.GLOSSARY[key]) return word;
       return '<span class="term" tabindex="0" data-term="' + escapeHtml(key) + '">' + word + "</span>";
     });
+    // **жирный** — та же логика, что и {термин}: текст экранирован ещё до
+    // подстановки, поэтому разметка не может прийти извне и что-то сломать.
+    return html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   };
 
   /* ---------- 2. Тултип терминов ------------------------------------------ */
@@ -53,16 +56,25 @@
     var t = ensureTip();
     t.textContent = text;
     t.dataset.open = "false";
-    // Сначала показываем невидимым, чтобы измерить реальные размеры.
+    t.classList.remove("below");
+    // Сначала показываем невидимым, чтобы измерить реальные размеры —
+    // у длинных подсказок (например, про закон) высота заранее не известна.
     t.style.left = "0px"; t.style.top = "0px";
     var r = target.getBoundingClientRect();
     var tr = t.getBoundingClientRect();
     var left = r.left + window.scrollX + r.width / 2 - tr.width / 2;
     var maxLeft = window.scrollX + document.documentElement.clientWidth - tr.width - 12;
     left = Math.max(window.scrollX + 12, Math.min(left, maxLeft));
-    var top = r.top + window.scrollY - tr.height - 10;
+
+    // Сверху не хватает места (термин у самого верха страницы, а подсказка
+    // длинная) — показываем под термином вместо того, чтобы обрезать верх
+    // подсказки за пределами экрана.
+    var below = r.top - tr.height - 10 < 8;
+    var top = below ? r.bottom + window.scrollY + 10 : r.top + window.scrollY - tr.height - 10;
+
     t.style.left = left + "px";
     t.style.top = top + "px";
+    t.classList.toggle("below", below);
     t.style.setProperty("--arrow", (r.left + window.scrollX + r.width / 2 - left - 5) + "px");
     t.dataset.open = "true";
   };
@@ -285,12 +297,33 @@
     box.appendChild(UI.el("div", "label",
       s.exit === "open" ? "Выход открыт" : s.exit === "narrow" ? "Выход сужается" : "Точка пройдена"));
     box.appendChild(UI.el("h3", null, s.head));
-    s.text.forEach(function (t) {
+
+    // Первый абзац виден всегда, остальные — по клику: сразу после разбора
+    // человеку нужен вывод, а не стена текста; но полный разбор остаётся
+    // на расстоянии одного клика, ничего не потеряно.
+    var first = UI.el("p");
+    first.innerHTML = UI.linkTerms(s.text[0]);
+    box.appendChild(first);
+
+    if (s.text.length > 1) box.appendChild(UI.readMore(s.text.slice(1), "Читать разбор целиком"));
+
+    host.appendChild(box);
+  };
+
+  /* ---------- 10a. Разворачиваемый текст --------------------------------------
+     Общий виджет: первый экран показывает только summary, остальное — под
+     клик. Используется везде, где абзацев больше одного-двух (вердикт,
+     треки для преподавателей), чтобы страница не превращалась в простыню.
+     -------------------------------------------------------------------------- */
+  UI.readMore = function (paragraphs, label) {
+    var det = UI.el("details", "readmore");
+    det.appendChild(UI.el("summary", null, label || "Читать целиком"));
+    paragraphs.forEach(function (t) {
       var p = UI.el("p");
       p.innerHTML = UI.linkTerms(t);
-      box.appendChild(p);
+      det.appendChild(p);
     });
-    host.appendChild(box);
+    return det;
   };
 
   /* ---------- 11. Рендер: маркеры ---------------------------------------------- */

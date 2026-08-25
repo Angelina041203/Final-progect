@@ -22,7 +22,7 @@
   <div class="wrap">
     <div class="brandrow">
       <div class="brand">Точка невозврата<span class="dot">.</span></div>
-      <div class="tagline">Где проходит граница, за которой уже не отыграть назад</div>
+      <div class="tagline">Где проходит граница, за которой возврата уже нет</div>
       <div class="headtools">
         <button class="btn icon" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">◐</button>
       </div>
@@ -33,6 +33,7 @@
       <button role="tab" aria-selected="false" data-tab="teach">Преподавателям</button>
       <button role="tab" aria-selected="false" data-tab="parents">Родителям</button>
       <button role="tab" aria-selected="false" data-tab="law">Правовая база</button>
+      <button role="tab" aria-selected="false" data-tab="team">Команда</button>
     </nav>
   </div>
 </header>
@@ -49,9 +50,10 @@
   </div>
 
   <section class="block">
-    <p class="lead" style="margin-bottom:16px">
-      Вербовщик почти всегда убеждает, что выход закрыт: «ты уже взял деньги», «назад дороги нет».
-      В большинстве составов это неправда — закон прямо предусматривает освобождение от ответственности.
+    <p class="lead lead-strong" style="margin-bottom:16px">
+      Вербовщик почти всегда убеждает, что выход закрыт: <strong>«ты уже взял деньги»</strong>,
+      <strong>«назад дороги нет»</strong>. В большинстве составов это неправда —
+      <strong>закон прямо предусматривает освобождение от ответственности</strong>.
       Вставьте переписку, и сервис покажет, на каком этапе вы находитесь и открыт ли выход.
     </p>
     <div class="stripe">
@@ -102,15 +104,22 @@
       <div class="chiprow" id="stageChips"></div>
     </section>
 
+    <!-- Что делать — сразу после шкалы: человеку в первую очередь нужна
+         инструкция к действию, а не полный текст разбора. -->
+    <section class="block card">
+      <div class="sechead"><span class="label">Шаг 3</span><h2>Что делать сейчас</h2></div>
+      <div id="actions"></div>
+    </section>
+
     <section class="block"><div id="verdict"></div></section>
 
     <section class="block card">
-      <div class="sechead"><span class="label">Шаг 3</span><h2>Что нашлось в переписке</h2></div>
+      <div class="sechead"><span class="label">Шаг 4</span><h2>Что нашлось в переписке</h2></div>
       <div id="markers"></div>
     </section>
 
     <section class="block card">
-      <div class="sechead"><span class="label">Шаг 4</span><h2>Как вас вели</h2></div>
+      <div class="sechead"><span class="label">Шаг 5</span><h2>Как вас вели</h2></div>
       <p class="hint" style="margin-bottom:16px">
         Приёмы воздействия, распознанные в тексте. Это не оценка «экстремизм или нет» — это механика манипуляции.
       </p>
@@ -118,17 +127,12 @@
     </section>
 
     <section class="block card">
-      <div class="sechead"><span class="label">Шаг 5</span><h2>Какие нормы в игре</h2></div>
+      <div class="sechead"><span class="label">Шаг 6</span><h2>Какие нормы в игре</h2></div>
       <p class="hint" style="margin-bottom:16px">
         Нажмите на карточку, чтобы раскрыть разбор нормы. Подсвечены примечания,
         дающие право на освобождение от ответственности.
       </p>
       <div class="agrid" id="articles"></div>
-    </section>
-
-    <section class="block card">
-      <div class="sechead"><span class="label">Шаг 6</span><h2>Что делать сейчас</h2></div>
-      <div id="actions"></div>
     </section>
 
     <section class="block card" id="genBlock">
@@ -296,10 +300,15 @@
   <section class="block card">
     <div class="sechead"><span class="label">5–6 класс</span><h2>Карточки «Светофор сообщений»</h2></div>
     <p class="hint" style="margin-bottom:16px">
-      Раздайте карточки или прочитайте вслух. Дети раскладывают на три группы. Ответы
-      подписаны для вас — при печати их лучше отрезать.
+      Раздайте карточки или прочитайте вслух. Дети раскладывают на три группы. Каждая
+      карточка размечена пунктиром на две части: верх — само сообщение, без цвета
+      и подсказок — его и режьте для раздачи; низ — цвет и объяснение, это ответ,
+      он остаётся у вас.
     </p>
     <div class="traffic" id="traffic"></div>
+    <div class="controls" style="margin-top:16px">
+      <button class="btn" id="dlTraffic">Скачать карточки в Word</button>
+    </div>
   </section>
 
   <!-- ---------- Мемы ---------- -->
@@ -330,12 +339,14 @@
   <section class="block card">
     <div class="sechead"><h3>Раздаточные материалы</h3></div>
     <p style="color:var(--ink-2);font-size:15px">
-      Колода из двенадцати карточек с приёмами: крупная фраза вербовщика, название приёма,
-      как он работает и что ему противопоставить. Печатается по две на лист, режется пополам.
-      Годится и для игры, и для школьного стенда.
+      Колода из двенадцати карточек с приёмами. Каждая карточка размечена пунктиром
+      на две части: верх — только фраза вербовщика, крупно и по центру, без единой
+      подсказки — вырежьте и отдайте ребёнку; низ — название приёма, разбор
+      и контрприём, остаётся у вас. Печатается по две карточки на лист.
     </p>
     <div class="controls">
       <button class="btn primary" id="printDeck">Печать колоды приёмов</button>
+      <button class="btn" id="dlDeck">Скачать колоду в Word</button>
     </div>
   </section>
 
@@ -346,9 +357,9 @@
   <section class="block">
     <div class="sechead"><span class="label">Взрослым</span><h2>Если вы подозреваете, что ребёнка втягивают</h2></div>
     <p class="lead">
-      С 19 ноября 2025 года ответственность за диверсию, содействие диверсионной деятельности, обучение
-      и участие в диверсионном сообществе наступает с четырнадцати лет. Разговор с подростком перестал быть
-      только воспитательным вопросом.
+      С <span class="term" tabindex="0" data-term="19 ноября 2025 года">19 ноября 2025 года</span> ответственность
+      за диверсию, содействие диверсионной деятельности, обучение и участие в диверсионном сообществе наступает
+      с четырнадцати лет. Разговор с подростком перестал быть только воспитательным вопросом.
     </p>
   </section>
 
@@ -451,14 +462,43 @@
   </section>
 </div>
 
+<!-- ====================== ВКЛАДКА: КОМАНДА ====================== -->
+<div class="panel" id="tab-team" hidden>
+  <section class="block">
+    <div class="sechead"><h2>Команда</h2></div>
+    <p class="hint" id="teamCompany" style="margin-bottom:10px"></p>
+    <p class="lead" id="teamMotto"></p>
+  </section>
+
+  <section class="block"><div class="tiles" id="teamStats"></div></section>
+
+  <section class="block">
+    <div class="sechead"><h3>Кто делал сервис</h3></div>
+    <p class="hint" style="margin-bottom:12px">Нажмите на карточку — на обороте вайб-факт про каждого.</p>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <section class="block card">
+    <div class="sechead"><h3>Связаться с нами</h3></div>
+    <div class="team-contacts-row">
+      <div id="teamContacts" class="contacts"></div>
+      <div class="qr-box">
+        <img src="img/telegram-qr.svg" alt="QR-код на Telegram @wwwangel_ina" width="120" height="120">
+        <div class="hint">Наведите камеру телефона</div>
+      </div>
+    </div>
+  </section>
+</div>
+
 </main>
 
 <footer class="site">
   <div class="wrap">
-    Прототип создан в рамках Летней школы права БФУ им. И. Канта. Материал носит информационный характер,
-    не является юридической консультацией и не заменяет обращение к адвокату. Редакции норм приведены
-    по состоянию на 25 августа 2026 года; карточки с пометкой «требует сверки» перед использованием
-    необходимо проверить по действующей редакции кодекса.
+    Команда ООО «Vibe. Coding», группа «Хакатон 2026». Прототип создан в рамках Летней школы права
+    БФУ им. И. Канта. Материал носит информационный характер, не является юридической консультацией
+    и не заменяет обращение к адвокату. Редакции норм приведены по состоянию на 25 августа 2026 года;
+    карточки с пометкой «требует сверки» перед использованием необходимо проверить по действующей
+    редакции кодекса.
   </div>
 </footer>
 
@@ -486,5 +526,6 @@
 <script src="js/ui.js"></script>
 <script src="js/app.js"></script>
 <script src="js/teach.js"></script>
+<script src="js/team.js"></script>
 </body>
 </html>

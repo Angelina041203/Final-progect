@@ -6,6 +6,13 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8123", "-d", "tochka"],
       "port": 8123
+    },
+    {
+      "name": "flask-app",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["app.py"],
+      "port": 5000,
+      "autoPort": true
     }
   ]
 }

@@ -52,6 +52,10 @@ button { font: inherit; color: inherit; }
   color: var(--muted);
 }
 .lead { font-size: var(--t-md); color: var(--ink-2); max-width: var(--measure); }
+/* Выделение без рамки/фона — чтобы не повторять вид блока .stripe ниже.
+   Просто более тёмный текст и акцентный цвет у ключевых фраз. */
+.lead-strong { color: var(--ink); }
+.lead-strong strong { color: var(--accent); font-weight: 700; }
 .hint { font-size: var(--t-sm); color: var(--muted); }
 .num  { font-variant-numeric: tabular-nums; }
 
@@ -326,6 +330,17 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
   letter-spacing: .09em; font-size: var(--t-xs); color: var(--accent);
 }
 
+/* Карточки активностей: «зачем» сразу видно, «как провести» — под клик,
+   поэтому .counter здесь не последний в карточке и не должен уезжать
+   вниз через margin-top:auto, как в обычных карточках приёмов. */
+.activity-card .counter { margin-top: 0; }
+.activity-materials { font-size: 14px; color: var(--ink-2); }
+.activity-materials b { color: var(--ink); }
+.activity-steps { margin: var(--sp-2) 0 0; padding-left: 20px; font-size: 14.5px; color: var(--ink-2); }
+.activity-steps li { margin-bottom: 4px; }
+.activity-steps + .counter { margin-top: var(--sp-3); }
+.activity-dl { margin-top: var(--sp-1); align-self: flex-start; }
+
 .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-3); }
 .acard {
   border: 1px solid var(--line); border-radius: var(--radius);
@@ -378,7 +393,7 @@ pre.doc {
   cursor: help; color: inherit;
 }
 #tip {
-  position: absolute; z-index: 60; max-width: 320px;
+  position: absolute; z-index: 60; max-width: 320px; max-height: 60vh; overflow-y: auto;
   background: var(--ink); color: var(--ground);
   padding: 10px 13px; border-radius: var(--radius);
   font-size: 14px; line-height: 1.5;
@@ -392,6 +407,9 @@ pre.doc {
   content: ""; position: absolute; bottom: -5px; left: var(--arrow, 20px);
   width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg);
 }
+/* Термину не хватило места сверху (близко к верху страницы) — подсказка
+   раскрывается вниз, стрелка тоже переворачивается на верхний край. */
+#tip.below::after { bottom: auto; top: -5px; }
 
 /* ---------- 13. Модальное окно -------------------------------------------- */
 .modal-back {
@@ -478,6 +496,20 @@ pre.doc {
 /* ---------- 17. Появление результатов -------------------------------------- */
 .reveal { animation: rise .34s var(--ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 17a. Разворачиваемый текст -------------------------------------- */
+details.readmore { margin-top: var(--sp-2); }
+details.readmore summary {
+  cursor: pointer; list-style: none; color: var(--accent);
+  font-size: var(--t-sm); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+details.readmore summary::-webkit-details-marker { display: none; }
+details.readmore summary::before { content: "＋"; font-size: 12px; }
+details.readmore[open] summary::before { content: "－"; }
+details.readmore summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+details.readmore p { margin-top: var(--sp-2); }
+details.readmore[open] summary { margin-bottom: var(--sp-1); }
 
 /* ---------- 18. Блок отправки карточки ------------------------------------- */
 .linklike {
@@ -612,6 +644,48 @@ pre.payload {
 .principle h4 { font-size: var(--t-md); margin-bottom: var(--sp-1); }
 .principle p { font-size: 14.5px; color: var(--ink-2); }
 
+/* Пример «так не надо / так лучше» — самый тихий вариант: без рамок,
+   без плашек и без подписей-лейблов. Просто значок и курсивная цитата,
+   цвет значка достаточен, чтобы отличить одно от другого. */
+.principle-example {
+  margin-top: var(--sp-3); padding-top: var(--sp-2);
+  border-top: 1px dotted var(--line-strong);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.ex-line {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13.5px; line-height: 1.4; font-style: italic; color: var(--ink-2);
+}
+.ex-icon-wrap { flex: 0 0 auto; margin-top: 3px; }
+.ex-icon { width: 13px; height: 13px; display: block; }
+.ex-bad  .ex-icon-wrap { color: var(--critical); }
+.ex-good .ex-icon-wrap { color: var(--accent); }
+
+/* Признаки для наблюдения — рамка «внимание», тот же язык, что у .warn,
+   но мягче: это не тревога, а список того, на что стоит смотреть. */
+.track-signs {
+  background: var(--amber-soft); border: 1px solid var(--amber);
+  border-radius: var(--radius); padding: var(--sp-3) var(--sp-4);
+}
+.track-signs .label { color: var(--amber); margin-bottom: var(--sp-1); }
+.track-signs ul.plain { color: var(--ink-2); }
+
+/* Протокол «ребёнок раскрылся» — самая важная часть методички, поэтому
+   не переиспользует .steps с основного сайта: у каждого шага собственная
+   карточка с акцентной полосой, а не просто пункт списка. */
+.protocol-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.protocol-steps li {
+  display: grid; grid-template-columns: 34px 1fr; gap: var(--sp-3); align-items: start;
+  background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--amber);
+  border-radius: var(--radius); padding: var(--sp-3) var(--sp-4);
+}
+.protocol-steps .p-num {
+  font-family: var(--font-label); font-weight: 700; font-size: var(--t-lg);
+  color: var(--amber); line-height: 1.3;
+}
+.protocol-steps li b { display: block; font-size: var(--t-md); margin-bottom: 3px; }
+.protocol-steps li span { font-size: 14.5px; color: var(--ink-2); }
+
 /* ---------- Возрастные треки ------------------------------------------------ */
 .track { margin-bottom: var(--sp-3); }
 .tr-head { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-4); }
@@ -697,27 +771,115 @@ pre.payload {
 
 /* ---------- Светофор -------------------------------------------------------- */
 .traffic { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-3); }
+/* Две зоны, как у колоды приёмов: сверху сообщение без единой подсказки —
+   это то, что режется и уходит ребёнку; снизу, за пунктирной линией,
+   цвет и объяснение — они выдают ответ, поэтому только в зоне учителя. */
 .traffic-card {
-  border: 1px solid var(--line); border-left-width: 4px;
-  border-radius: var(--radius); padding: var(--sp-4); background: var(--surface);
-  display: flex; flex-direction: column; gap: var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); overflow: hidden;
+  display: flex; flex-direction: column;
 }
-.traffic-card.tc-green  { border-left-color: var(--accent); }
-.traffic-card.tc-yellow { border-left-color: var(--amber); }
-.traffic-card.tc-red    { border-left-color: var(--critical); }
-.tc-text { font-size: 15px; font-style: italic; color: var(--ink); }
-.tc-why { font-size: 14px; color: var(--ink-2); border-top: 1px dotted var(--line-strong); padding-top: var(--sp-2); }
+.tc-child { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+.tc-text { font-size: 15px; font-style: italic; color: var(--ink); text-align: center; }
+.tc-cut {
+  border-top: 1px dashed var(--line-strong); margin: 0 var(--sp-3);
+  text-align: center; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding-top: 3px;
+}
+.tc-teacher { padding: var(--sp-3) var(--sp-4) var(--sp-4); border-left: 4px solid transparent; }
+.tc-teacher.tc-green  { border-left-color: var(--accent); }
+.tc-teacher.tc-yellow { border-left-color: var(--amber); }
+.tc-teacher.tc-red    { border-left-color: var(--critical); }
+.tc-why { font-size: 14px; color: var(--ink-2); }
 .tc-green  .tc-why b { color: var(--accent); }
 .tc-yellow .tc-why b { color: var(--amber); }
 .tc-red    .tc-why b { color: var(--critical); }
 
-/* ---------- Мемы ------------------------------------------------------------ */
-.meme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-3); }
+/* ---------- Мемы ------------------------------------------------------------
+   Пример — целиком SVG-картинка (см. memeSvg в teach.js): своя рамка,
+   крупная подпись сверху/снизу, простые собственные значки. Ни одна фигура
+   не взята из настоящих мем-шаблонов — это иллюстрация формата, а не копия.
+   -------------------------------------------------------------------------- */
+.meme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-4); }
 .meme-frame {
-  border: 1px dashed var(--line-strong); border-radius: var(--radius);
-  padding: var(--sp-4); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--sp-3); background: var(--surface);
 }
-.meme-text { font-size: 15px; color: var(--ink); margin-top: var(--sp-2); font-style: italic; }
+.meme-frame .label { margin-bottom: var(--sp-2); }
+.meme-img { border-radius: var(--radius); overflow: hidden; }
+.meme-img svg { display: block; width: 100%; height: auto; }
+
+.meme-card-bg { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.5; }
+.meme-divider { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+
+.meme-kicker {
+  font-family: var(--font-label); text-transform: uppercase; letter-spacing: .08em;
+  font-size: 11px; font-weight: 700; fill: var(--muted);
+}
+.meme-caption {
+  font-family: var(--font-label); font-weight: 700; letter-spacing: .01em;
+  font-size: 15px; fill: var(--ink);
+}
+.meme-caption-left { text-anchor: start; }
+
+/* Заливки и обводки значков — свой словарь, не пересекается с .c-bar
+   и остальной палитрой диаграмм: здесь важна узнаваемость формы,
+   а не измерительная точность одного цвета. */
+.meme-fill-muted    { fill: var(--muted); }
+.meme-fill-ink      { fill: var(--ink-2); }
+.meme-fill-amber    { fill: var(--amber); }
+.meme-fill-critical { fill: var(--critical); }
+.meme-fill-accent   { fill: var(--accent); }
+.meme-stroke-muted    { stroke: var(--muted); }
+.meme-stroke-critical { stroke: var(--critical); }
+.meme-stroke-accent   { stroke: var(--accent); }
+.meme-outline      { stroke: var(--ink-2); }
+.meme-bg-surface2  { fill: var(--surface-2); }
+
+/* ---------- Вкладка «Команда» ------------------------------------------------ */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); }
+
+.team-card { height: 168px; cursor: pointer; perspective: 1200px; }
+.team-card:focus-visible .team-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+.team-card-inner {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transition: transform .5s var(--ease);
+}
+.team-card.flipped .team-card-inner { transform: rotateY(180deg); }
+
+.team-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); padding: var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-1);
+}
+.team-back { transform: rotateY(180deg); background: var(--accent-soft); border-color: var(--accent); justify-content: center; }
+
+.team-name { font-family: var(--font-display); font-weight: 600; font-size: var(--t-lg); line-height: 1.2; }
+.team-role { color: var(--accent); font-size: var(--t-sm); font-weight: 600; }
+.team-fact { font-size: 14.5px; color: var(--ink-2); }
+.team-hint {
+  margin-top: auto; font-family: var(--font-label); text-transform: uppercase;
+  letter-spacing: .08em; font-size: 11px; color: var(--muted);
+}
+
+.team-contacts-row { display: flex; flex-wrap: wrap; gap: var(--sp-6); align-items: flex-start; }
+.contacts { display: flex; flex-direction: column; gap: var(--sp-4); }
+.contact-row { display: flex; flex-direction: column; gap: 2px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 500; }
+.contact-row .label {
+  font-family: var(--font-label); text-transform: uppercase; letter-spacing: .08em;
+  font-size: var(--t-xs); color: var(--muted); font-weight: 700;
+}
+.contact-row:hover { color: var(--accent); }
+
+/* QR обязан оставаться чёрным на белом при любой теме — иначе телефон
+   в тёмном режиме страницы его просто не отсканирует. */
+.qr-box {
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--sp-3); width: fit-content; text-align: center;
+}
+.qr-box img { display: block; width: 120px; height: 120px; }
+.qr-box .hint { margin-top: var(--sp-1); color: #5E6C68; font-size: var(--t-xs); }
 
 /* ---------- Печатная колода -------------------------------------------------
    На экране колода скрыта всегда. В режиме печати колоды прячется вся
@@ -730,21 +892,32 @@ pre.payload {
   body.print-deck #deck { display: block; }
   body.print-deck { background: #fff; color: #000; }
 
-  /* 126 мм + 6 мм зазор — ровно две карточки на лист А4 при полях 12 мм */
+  /* 126 мм + 6 мм зазор — ровно две карточки на лист А4 при полях 12 мм.
+     Внутри карточки — вторая линия разреза: сверху крупная цитата для
+     ребёнка, снизу — разбор для учителя. Название приёма и ответ нарочно
+     не попадают в верхнюю половину. */
   .deck-card {
-    height: 126mm; box-sizing: border-box;
-    border: 1.5pt solid #444; border-radius: 3mm;
-    padding: 10mm; margin-bottom: 6mm;
-    display: flex; flex-direction: column; gap: 5mm;
+    height: 126mm; box-sizing: border-box; overflow: hidden;
+    border: 1.5pt solid #444; border-radius: 3mm; margin-bottom: 6mm;
+    display: flex; flex-direction: column;
     page-break-inside: avoid; break-inside: avoid;
     font-family: "Golos Text", Arial, sans-serif; color: #000;
   }
-  .dc-num { font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #666; }
-  .dc-say { font-size: 19pt; line-height: 1.3; font-style: italic; }
-  .dc-title { font-size: 15pt; font-weight: 700; font-family: Literata, Georgia, serif; }
-  .dc-how { font-size: 11pt; line-height: 1.45; }
-  .dc-counter { font-size: 10.5pt; line-height: 1.45; border-top: .75pt solid #999; padding-top: 3mm; margin-top: auto; }
-  .dc-counter b { display: block; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1mm; }
+  .dc-child {
+    flex: 0 0 60%; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 6mm 10mm;
+  }
+  .dc-cut {
+    flex: 0 0 auto; border-top: 1pt dashed #999;
+    text-align: center; font-size: 7pt; letter-spacing: .1em; text-transform: uppercase;
+    color: #999; padding-top: 1.5mm;
+  }
+  .dc-teacher { flex: 1; min-height: 0; padding: 3mm 10mm 5mm; display: flex; flex-direction: column; gap: 1.5mm; }
+  .dc-num { font-size: 9pt; letter-spacing: .06em; text-transform: uppercase; color: #666; }
+  .dc-say { font-size: 20pt; line-height: 1.3; font-style: italic; }
+  .dc-how { font-size: 10.5pt; line-height: 1.4; }
+  .dc-counter { font-size: 10pt; line-height: 1.4; margin-top: auto; }
+  .dc-counter b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1mm; color: #0D6B5B; }
   @page { size: A4 portrait; margin: 12mm; }
 }
 

@@ -5,17 +5,19 @@
 
 :root {
   /* --- Палитра: приглушённая, «кабинетная». Ничего кричащего.
-         Зелёно-серая бумага + глубокий бирюзовый как единственный акцент.
+         Спокойная сине-серая бумага (не зелёная — та читалась мрачно)
+         + глубокий бирюзовый как единственный акцент, он и на холодном
+         сером, и на голубоватом фоне выглядит ровно.
          Охра и кирпич — только сигнальные, появляются редко. --- */
-  --ground:       #EDF0EE;  /* фон страницы */
-  --surface:      #FFFFFF;  /* карточки */
-  --surface-2:    #F5F7F6;  /* поля ввода, вложенные блоки */
-  --surface-3:    #E7EBE9;  /* полосы, разделители-заливки */
-  --ink:          #131E1B;  /* основной текст */
-  --ink-2:        #33423E;  /* вторичный текст */
-  --muted:        #5E6C68;  /* подписи, лейблы */
-  --line:         #D3DAD7;  /* тонкие границы */
-  --line-strong:  #B5C0BC;  /* заметные границы, поля ввода */
+  --ground:       #EEF1F4;  /* фон страницы */
+  --surface:      #FBFCFD;  /* карточки — чуть притушенный белый, меньше блика */
+  --surface-2:    #F4F6F8;  /* поля ввода, вложенные блоки */
+  --surface-3:    #E8ECEF;  /* полосы, разделители-заливки */
+  --ink:          #262E33;  /* основной текст — смягчён от почти-чёрного для долгого чтения */
+  --ink-2:        #47525A;  /* вторичный текст */
+  --muted:        #616D76;  /* подписи, лейблы */
+  --line:         #D5DBE0;  /* тонкие границы */
+  --line-strong:  #B6C0C7;  /* заметные границы, поля ввода */
 
   --accent:       #0D6B5B;  /* бирюзовый: «выход открыт», основные действия */
   --accent-soft:  #DCEBE6;
@@ -25,9 +27,9 @@
   --critical-soft:#F6E1DE;
   --on-accent:    #FFFFFF;  /* текст на акцентной заливке */
 
-  --shadow-1: 0 1px 2px rgba(19,30,27,.05);
-  --shadow-2: 0 1px 2px rgba(19,30,27,.06), 0 8px 24px -12px rgba(19,30,27,.18);
-  --shadow-3: 0 4px 12px rgba(19,30,27,.10), 0 24px 48px -20px rgba(19,30,27,.28);
+  --shadow-1: 0 1px 2px rgba(38,46,51,.05);
+  --shadow-2: 0 1px 2px rgba(38,46,51,.06), 0 8px 24px -12px rgba(38,46,51,.18);
+  --shadow-3: 0 4px 12px rgba(38,46,51,.10), 0 24px 48px -20px rgba(38,46,51,.28);
 
   /* --- Типографика --- */
   --font-display: Literata, Georgia, "Times New Roman", serif;
@@ -62,21 +64,21 @@
        побеждал тёмную ОС. --- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ground:       #0C1513;
-    --surface:      #131F1C;
-    --surface-2:    #182724;
-    --surface-3:    #1E2E2A;
-    --ink:          #E4EAE7;
-    --ink-2:        #C2CECA;
-    --muted:        #8FA09C;
-    --line:         #22302C;
-    --line-strong:  #33443F;
+    --ground:       #1A2024;
+    --surface:      #21282D;
+    --surface-2:    #262F35;
+    --surface-3:    #2C363C;
+    --ink:          #D3DADD;
+    --ink-2:        #AFB9BE;
+    --muted:        #8B9BA3;
+    --line:         #384249;
+    --line-strong:  #4A565D;
     --accent:       #3FBBA2;
-    --accent-soft:  #12302A;
+    --accent-soft:  #1B3830;
     --amber:        #DCA24B;
-    --amber-soft:   #312513;
+    --amber-soft:   #3A2C18;
     --critical:     #E8776A;
-    --critical-soft:#331817;
+    --critical-soft:#3D211E;
     --on-accent:    #08211D;
     --shadow-1: 0 1px 2px rgba(0,0,0,.35);
     --shadow-2: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
@@ -86,21 +88,21 @@
 
 /* --- Тёмная тема выбрана вручную (переключатель в шапке). --- */
 :root[data-theme="dark"] {
-  --ground:       #0C1513;
-  --surface:      #131F1C;
-  --surface-2:    #182724;
-  --surface-3:    #1E2E2A;
-  --ink:          #E4EAE7;
-  --ink-2:        #C2CECA;
-  --muted:        #8FA09C;
-  --line:         #22302C;
-  --line-strong:  #33443F;
+  --ground:       #1A2024;
+  --surface:      #21282D;
+  --surface-2:    #262F35;
+  --surface-3:    #2C363C;
+  --ink:          #D3DADD;
+  --ink-2:        #AFB9BE;
+  --muted:        #8B9BA3;
+  --line:         #384249;
+  --line-strong:  #4A565D;
   --accent:       #3FBBA2;
-  --accent-soft:  #12302A;
+  --accent-soft:  #1B3830;
   --amber:        #DCA24B;
-  --amber-soft:   #312513;
+  --amber-soft:   #3A2C18;
   --critical:     #E8776A;
-  --critical-soft:#331817;
+  --critical-soft:#3D211E;
   --on-accent:    #08211D;
   --shadow-1: 0 1px 2px rgba(0,0,0,.35);
   --shadow-2: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);

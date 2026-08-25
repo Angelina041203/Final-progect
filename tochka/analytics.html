@@ -76,6 +76,22 @@
     </p>
   </section>
 
+  <div class="fields" style="grid-template-columns:260px;margin-bottom:14px">
+    <div class="field">
+      <label for="periodSelect">Период</label>
+      <select id="periodSelect">
+        <option value="">За всё время</option>
+        <option value="28">Последние 4 недели</option>
+        <option value="90">Последние 3 месяца</option>
+        <option value="365">Последний год</option>
+      </select>
+    </div>
+  </div>
+  <p class="hint" id="periodHint" hidden style="margin:-8px 0 14px">
+    Выбор периода считает сервер по дате карточки — на демонстрационных данных
+    показывается фиксированный срез за весь период.
+  </p>
+
   <div class="stripe" id="statsMeta" style="margin-bottom:18px"></div>
 
   <section class="block"><div class="tiles" id="statTiles"></div></section>
@@ -149,6 +165,7 @@
     <div class="controls">
       <button class="btn" id="exportJson">Выгрузить витрину в JSON</button>
       <button class="btn" id="exportCsv">Выгрузить в CSV</button>
+      <button class="btn primary" id="exportXlsx">Выгрузить в Excel</button>
     </div>
   </section>
 

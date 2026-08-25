@@ -130,8 +130,18 @@ const LBL = {
           threat: "Эскалация угроз", noexit: "Обесценивание выхода" }
 };
 
-function aggregate() {
-  const cards = readAll();
+/* Витрина принимает необязательные from/to (YYYY-MM-DD, включительно) —
+   таймфрейм для выборки. Без них — за всё время, это же поведение,
+   что было до появления фильтра. */
+function aggregate(from, to) {
+  const validDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const lo = validDate(from) ? from : null;
+  const hi = validDate(to) ? to : null;
+
+  let cards = readAll();
+  if (lo) cards = cards.filter(c => c.day >= lo);
+  if (hi) cards = cards.filter(c => c.day <= hi);
+
   const noisy = cards.filter(c => c.noise);
   const clean = cards.filter(c => !c.noise);
   let suppressed = 0;
@@ -160,7 +170,9 @@ function aggregate() {
   return {
     meta: {
       demo: false,
-      period: weekly.length ? weekly[0].x + " — " + weekly[weekly.length - 1].x : "нет данных",
+      period: (lo || hi)
+        ? (lo || "начало") + " — " + (hi || "сегодня")
+        : (weekly.length ? weekly[0].x + " — " + weekly[weekly.length - 1].x : "нет данных"),
       updated: new Date().toISOString().slice(0, 10),
       total: cards.length,
       k: K,
@@ -207,9 +219,10 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === "GET" && req.url === "/api/aggregate") {
+  if (req.method === "GET" && req.url.split("?")[0] === "/api/aggregate") {
+    const q = new URL(req.url, "http://localhost").searchParams;
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    return res.end(JSON.stringify(aggregate()));
+    return res.end(JSON.stringify(aggregate(q.get("from"), q.get("to"))));
   }
 
   res.writeHead(404);
