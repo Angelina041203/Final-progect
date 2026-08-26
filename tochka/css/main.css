@@ -93,7 +93,7 @@ header.top {
 }
 .brand {
   font-family: var(--font-display);
-  font-size: 32px; font-weight: 700; letter-spacing: -.015em;
+  font-size: clamp(26px, 9vw, 38px); font-weight: 700; letter-spacing: -.02em;
   white-space: nowrap;
 }
 .brand .dot { color: var(--critical); }

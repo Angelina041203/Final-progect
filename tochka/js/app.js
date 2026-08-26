@@ -364,6 +364,17 @@
     try { seen = localStorage.getItem("tn-consent"); } catch (e) {}
     if (seen) return;
 
+    var legalLink = UI.el("p", "hint");
+    var linkTerms = UI.el("a", null, "Пользовательское соглашение");
+    linkTerms.href = "legal.html#terms";
+    var linkPrivacy = UI.el("a", null, "Политику обработки персональных данных");
+    linkPrivacy.href = "legal.html#privacy";
+    legalLink.appendChild(document.createTextNode("Подробнее: "));
+    legalLink.appendChild(linkTerms);
+    legalLink.appendChild(document.createTextNode(" и "));
+    legalLink.appendChild(linkPrivacy);
+    legalLink.appendChild(document.createTextNode("."));
+
     UI.modal({
       title: "Как сервис обращается с вашими данными",
       paragraphs: [
@@ -372,6 +383,7 @@
         "Сервис **не даёт юридической консультации и не заменяет адвоката**. Он показывает, какие нормы применимы к описанной ситуации и какие механизмы освобождения от ответственности ещё доступны.",
         "Внизу справа есть **кнопка экстренного выхода**. Она мгновенно стирает введённое и уводит на нейтральную страницу. То же делает **двойное нажатие Esc**."
       ],
+      node: legalLink,
       actions: [{
         label: "Понятно, продолжить",
         primary: true,
