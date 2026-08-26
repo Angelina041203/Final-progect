@@ -251,8 +251,7 @@
     var s = TN.STAGES[stageIndex];
     sb.className = s.exit === "narrow" ? "narrow" : s.exit === "closed" ? "closed" : "";
     UI.$(".sb-stage", sb).textContent = "Этап " + s.n + " · " + s.name;
-    UI.$(".sb-verdict", sb).textContent =
-      s.exit === "open" ? "Выход открыт" : s.exit === "narrow" ? "Выход сужается" : "Точка пройдена";
+    UI.$(".sb-verdict", sb).textContent = TN.EXIT_LABELS[s.exit];
     sb.dataset.show = "true";
   };
 
@@ -294,8 +293,7 @@
     host.innerHTML = "";
 
     var box = UI.el("div", "verdict " + s.exit + " reveal");
-    box.appendChild(UI.el("div", "label",
-      s.exit === "open" ? "Выход открыт" : s.exit === "narrow" ? "Выход сужается" : "Точка пройдена"));
+    box.appendChild(UI.el("div", "label", TN.EXIT_LABELS[s.exit]));
     box.appendChild(UI.el("h3", null, s.head));
 
     // Первый абзац виден всегда, остальные — по клику: сразу после разбора
