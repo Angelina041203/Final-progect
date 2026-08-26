@@ -455,9 +455,22 @@
   };
 
   /* ---------- 14. Рендер: чек-лист --------------------------------------------- */
-  UI.renderActions = function (stageIndex, isMinor) {
+  UI.renderActions = function (stageIndex, isMinor, noSignal) {
     var host = UI.$("#actions");
     host.innerHTML = "";
+
+    // Ничего не найдено — чек-лист с шагами вроде «прекратите общение»
+    // вводит в заблуждение, когда обрывать нечего. Показываем короткое
+    // «всё в порядке» вместо инструкции по несуществующей угрозе.
+    if (noSignal) {
+      var box = UI.el("div", "verdict open");
+      box.appendChild(UI.el("div", "label", "Признаков не обнаружено"));
+      box.appendChild(UI.el("h3", null, "Всё в порядке, это безопасно"));
+      box.appendChild(UI.el("p", null, "Специальных действий предпринимать не нужно."));
+      host.appendChild(box);
+      return;
+    }
+
     var s = TN.STAGES[stageIndex];
     var acts = isMinor === false ? s.actsAdult : s.actsMinor;
     var ol = UI.el("ol", "steps");

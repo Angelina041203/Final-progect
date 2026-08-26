@@ -14,13 +14,15 @@
     techs: [],       // распознанные приёмы
     techQuotes: {},  // цитаты, привязанные к каждому приёму
     statement: null, // абзацы сформированного заявления
-    isMinor: true    // возраст для шага 3 «Что делать сейчас»; по умолчанию — младше 18
+    isMinor: true,   // возраст для шага 3 «Что делать сейчас»; по умолчанию — младше 18
+    manualStage: false // true — этап уточнён вручную чипом, ручной выбор главнее автоопределения
   };
 
   /* ---------- 1. Полный перерисов результатов ----------------------------- */
   function renderAll() {
     UI.renderScale(state.stage, function (n) {
       state.stage = n;
+      state.manualStage = true;
       renderAll();
       UI.toast("Этап уточнён вручную: " + TN.STAGES[n].name);
     });
@@ -28,7 +30,7 @@
     UI.renderMarkers(state.found);
     UI.renderTechniques(state.techs, state.techQuotes);
     UI.renderArticles(TN.STAGES[state.stage].arts, "#articles");
-    UI.renderActions(state.stage, state.isMinor);
+    UI.renderActions(state.stage, state.isMinor, !state.manualStage && state.found.length === 0);
     UI.updateStatusbar(state.stage);
 
     // Блок заявления не нужен на нулевом этапе: сообщать не о чем.
@@ -42,6 +44,7 @@
     state.found = r.found;
     state.techs = r.techs;
     state.techQuotes = r.techQuotes;
+    state.manualStage = false;
 
     // новый разбор — согласие на передачу карточки сбрасывается
     $("#optConsent").checked = false;
@@ -61,7 +64,7 @@
       UI.$$("#ageChips .chip").forEach(function (b) {
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
-      if (state.stage !== null) UI.renderActions(state.stage, state.isMinor);
+      if (state.stage !== null) UI.renderActions(state.stage, state.isMinor, !state.manualStage && state.found.length === 0);
     });
   });
 
@@ -369,7 +372,7 @@
     linkTerms.href = "legal.html#terms";
     var linkPrivacy = UI.el("a", null, "Политику обработки персональных данных");
     linkPrivacy.href = "legal.html#privacy";
-    legalLink.appendChild(document.createTextNode("Подробнее: "));
+    legalLink.appendChild(document.createTextNode("Нажимая «Согласен, продолжить», вы принимаете "));
     legalLink.appendChild(linkTerms);
     legalLink.appendChild(document.createTextNode(" и "));
     legalLink.appendChild(linkPrivacy);
@@ -385,7 +388,7 @@
       ],
       node: legalLink,
       actions: [{
-        label: "Понятно, продолжить",
+        label: "Согласен, продолжить",
         primary: true,
         onClick: function () { try { localStorage.setItem("tn-consent", "1"); } catch (e) {} }
       }]
