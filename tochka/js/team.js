@@ -16,11 +16,11 @@
 
   var MEMBERS = [
     { name: "Байрамова Ангелина", role: "Капитан вайба", fact: "Придумала идею сервиса и держит в голове все дедлайны команды." },
-    { name: "Петрунина Алина",    role: "Вайб-дизайнер", fact: "Следит, чтобы ничего не резало глаз — в том числе в этой самой палитре." },
+    { name: "Петрунина Алина",    role: "Генератор вайба", fact: "Заходит в созвон с идеей — выходит с тремя, и как минимум одна долетает до продакшена." },
     { name: "Асонов Степан",      role: "Ловец багов",   fact: "Находит баг быстрее, чем кто-либо успевает сказать «а у меня работает»." },
     { name: "Стрекалов Марк",     role: "Синхронизатор кода и вайба", fact: "Следит, чтобы код и вайб не расходились во времени." },
     { name: "Сазонова Полина",    role: "Хранитель дедлайнов", fact: "В любой момент времени знает точное число часов до защиты." },
-    { name: "Андреев Иван",       role: "Техподдержка вайба", fact: "Первый, к кому бежим, когда «всё сломалось прямо перед показом»." }
+    { name: "Андреев Иван",       role: "Юридическая поддержка", fact: "Проверяет, что за каждой шуткой про вайб стоит норма закона, а не только настроение." }
   ];
 
   var STATS = [
@@ -35,7 +35,9 @@
     group: "Хакатон 2026 XV Международной летней школы права при БФУ им. И. Канта",
     email: "bajramova.angelina@yandex.ru",
     telegramHandle: "@wwwangel_ina",
-    telegramUrl: "https://t.me/wwwangel_ina"
+    telegramUrl: "https://t.me/wwwangel_ina",
+    supportHandle: "@lilaxttlil",
+    supportUrl: "https://t.me/lilaxttlil"
   };
   TN.TEAM_CONTACTS = CONTACTS; // используется в подвале index.html
 
@@ -98,6 +100,14 @@
     tg.appendChild(UI.el("span", "label", "Telegram"));
     tg.appendChild(document.createTextNode(CONTACTS.telegramHandle));
     host.appendChild(tg);
+
+    var support = UI.el("a", "contact-row");
+    support.href = CONTACTS.supportUrl;
+    support.target = "_blank";
+    support.rel = "noopener noreferrer";
+    support.appendChild(UI.el("span", "label", "Техподдержка"));
+    support.appendChild(document.createTextNode(CONTACTS.supportHandle));
+    host.appendChild(support);
   }
 
   renderIntro();

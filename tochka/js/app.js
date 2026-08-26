@@ -12,7 +12,9 @@
     stage: null,     // текущий этап шкалы (0..5) или null, если разбор не запускался
     found: [],       // распознанные маркеры
     techs: [],       // распознанные приёмы
-    statement: null  // абзацы сформированного заявления
+    techQuotes: {},  // цитаты, привязанные к каждому приёму
+    statement: null, // абзацы сформированного заявления
+    isMinor: true    // возраст для шага 3 «Что делать сейчас»; по умолчанию — младше 18
   };
 
   /* ---------- 1. Полный перерисов результатов ----------------------------- */
@@ -24,9 +26,9 @@
     });
     UI.renderVerdict(state.stage);
     UI.renderMarkers(state.found);
-    UI.renderTechniques(state.techs);
+    UI.renderTechniques(state.techs, state.techQuotes);
     UI.renderArticles(TN.STAGES[state.stage].arts, "#articles");
-    UI.renderActions(state.stage);
+    UI.renderActions(state.stage, state.isMinor);
     UI.updateStatusbar(state.stage);
 
     // Блок заявления не нужен на нулевом этапе: сообщать не о чем.
@@ -39,6 +41,7 @@
     state.stage = r.stage;
     state.found = r.found;
     state.techs = r.techs;
+    state.techQuotes = r.techQuotes;
 
     // новый разбор — согласие на передачу карточки сбрасывается
     $("#optConsent").checked = false;
@@ -48,6 +51,19 @@
     renderAll();
     $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  /* ---------- 1a. Возраст для шага 3 ---------------------------------------
+     Порядок «сначала родитель / сначала адвокат» зависит от возраста —
+     переключатель стоит прямо над самим чек-листом. */
+  UI.$$("#ageChips .chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.isMinor = btn.dataset.age === "minor";
+      UI.$$("#ageChips .chip").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      if (state.stage !== null) UI.renderActions(state.stage, state.isMinor);
+    });
+  });
 
   /* ---------- 2. Ввод ------------------------------------------------------ */
   $("#analyze").addEventListener("click", function () { runAnalysis($("#input").value); });
@@ -200,7 +216,7 @@
       state.techs,
       state.stage,
       collectReportFields(),
-      $("#optNoise").checked
+      true
     );
   }
 
@@ -245,9 +261,7 @@
       title: "Это всё, что будет отправлено",
       paragraphs: [
         "Ниже — полное содержимое карточки, байт в байт. Свободного текста в ней нет: каждое поле принимает только значения из закрытого списка.",
-        $("#optNoise").checked
-          ? "Шум включён: часть признаков в списках markers и techniques могла быть добавлена или убрана случайно. Именно поэтому карточку нельзя предъявить как описание вашего случая."
-          : "Шум выключен: списки признаков точно соответствуют разбору. Мы рекомендуем его включить."
+        "Шум включён: часть признаков в списках markers и techniques могла быть добавлена или убрана случайно. Именно поэтому карточку нельзя предъявить как описание вашего случая."
       ],
       node: pre,
       actions: [{ label: "Закрыть", primary: true }]
@@ -316,6 +330,32 @@
     });
     UI.renderArticles(core, "#coreLaw");
     UI.renderArticles(rest, "#allArticles");
+
+    renderAuthorities();
+  }
+
+  function renderAuthorities() {
+    var host = $("#authorities");
+    if (!host) return;
+    TN.AUTHORITIES.forEach(function (a) {
+      var c = UI.el("div", "acard auth-card");
+      c.appendChild(UI.el("div", "aname", a.name));
+      c.appendChild(UI.el("div", "sanction", a.when));
+      c.appendChild(UI.el("div", "sanction", a.address));
+
+      var region = UI.el("div", "note");
+      region.appendChild(UI.el("b", null, "Ваш регион. "));
+      region.appendChild(document.createTextNode(a.regionNote));
+      c.appendChild(region);
+
+      var link = UI.el("a", "btn ghost auth-link", a.urlLabel);
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      c.appendChild(link);
+
+      host.appendChild(c);
+    });
   }
 
   /* ---------- 8. Экран согласия при первом визите --------------------------- */

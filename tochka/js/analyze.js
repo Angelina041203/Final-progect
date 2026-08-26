@@ -43,17 +43,30 @@
       if (f.performed && f.m.stage > stage) stage = f.m.stage;
     });
 
+    // Приёмы — вместе с теми же цитатами, что уже нашлись у маркеров: в шаге
+    // «Как вас вели» должно быть видно не абстрактное описание приёма,
+    // а то, что реально написано в этой переписке.
     var techs = [];
-    found.forEach(function (f) {
-      if (f.m.tech && techs.indexOf(f.m.tech) === -1) techs.push(f.m.tech);
-    });
-    // «Обесценивание выхода» ловим отдельно — это ядро схемы,
-    // и оно встречается в формулировках, не привязанных к одному маркеру.
-    if (/назад дороги нет|поздно отказ|уже соучастник/i.test(text) && techs.indexOf("noexit") === -1) {
-      techs.push("noexit");
+    var techQuotes = {};
+    function addTechQuote(techId, quote) {
+      if (!techId) return;
+      if (techs.indexOf(techId) === -1) techs.push(techId);
+      var qs = techQuotes[techId] || (techQuotes[techId] = []);
+      if (qs.indexOf(quote) === -1 && qs.length < 2) qs.push(quote);
     }
 
-    return { found: found, stage: stage, techs: techs };
+    found.forEach(function (f) {
+      f.quotes.forEach(function (q) { addTechQuote(f.m.tech, q); });
+    });
+
+    // «Обесценивание выхода» ловим отдельно — это ядро схемы, и оно
+    // встречается в формулировках, не привязанных к одному маркеру словаря.
+    var noexitRe = /назад дороги нет|поздно отказ|уже соучастник/i;
+    lines.forEach(function (line) {
+      if (noexitRe.test(line)) addTechQuote("noexit", line);
+    });
+
+    return { found: found, stage: stage, techs: techs, techQuotes: techQuotes };
   };
 
   /**

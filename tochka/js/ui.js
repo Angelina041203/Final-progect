@@ -373,7 +373,31 @@
     return c;
   };
 
-  UI.renderTechniques = function (ids) {
+  /**
+   * Карточка приёма для «Как вас вели»: не общий пример фразы (t.say),
+   * а то, что реально нашлось в этой переписке, плюс что нужно было
+   * ответить — в отличие от UI.techCard, который для карты нарративов
+   * общий и без привязки к конкретному тексту.
+   */
+  UI.techFoundCard = function (t, quotes) {
+    var c = UI.el("div", "tcard" + (t.key ? " key" : ""));
+    c.appendChild(UI.el("h4", null, t.title));
+    (quotes || []).forEach(function (q) {
+      c.appendChild(UI.el("div", "quote", "« " + q + " »"));
+    });
+
+    var det = UI.el("details", "readmore");
+    det.appendChild(UI.el("summary", null, "Разбор приёма и как ответить"));
+    det.appendChild(UI.el("div", "how", t.how));
+    var k = UI.el("div", "counter");
+    k.appendChild(UI.el("b", null, "Как нужно было ответить"));
+    k.appendChild(document.createTextNode(t.counter));
+    det.appendChild(k);
+    c.appendChild(det);
+    return c;
+  };
+
+  UI.renderTechniques = function (ids, techQuotes) {
     var host = UI.$("#techniques");
     host.innerHTML = "";
     var list = TN.TECHNIQUES.filter(function (t) { return ids.indexOf(t.id) > -1; });
@@ -381,7 +405,7 @@
       host.appendChild(UI.el("p", "hint", "Приёмы не распознаны. Полный набор — во вкладке «Карта нарративов»."));
       return;
     }
-    list.forEach(function (t) { host.appendChild(UI.techCard(t)); });
+    list.forEach(function (t) { host.appendChild(UI.techFoundCard(t, techQuotes && techQuotes[t.id])); });
   };
 
   /* ---------- 13. Рендер: карточка нормы ------------------------------------------ */
@@ -433,11 +457,13 @@
   };
 
   /* ---------- 14. Рендер: чек-лист --------------------------------------------- */
-  UI.renderActions = function (stageIndex) {
+  UI.renderActions = function (stageIndex, isMinor) {
     var host = UI.$("#actions");
     host.innerHTML = "";
+    var s = TN.STAGES[stageIndex];
+    var acts = isMinor === false ? s.actsAdult : s.actsMinor;
     var ol = UI.el("ol", "steps");
-    TN.STAGES[stageIndex].acts.forEach(function (a) {
+    acts.forEach(function (a) {
       var li = UI.el("li");
       li.appendChild(UI.el("b", null, a[0]));
       li.appendChild(UI.el("span", null, a[1]));

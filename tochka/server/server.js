@@ -31,9 +31,9 @@ const ENUMS = {
   age:      ["", "14-17", "18-25", "26-45", "46+"],
   platform: ["", "telegram", "whatsapp", "vk", "game", "dating", "sms", "other"],
   contact:  ["", "ad", "stranger", "friend", "bot", "comment", "other"],
-  payment:  ["", "crypto", "card", "cash", "promise"],
+  payment:  ["", "crypto", "card", "cash", "promise", "other"],
   amount:   ["", "<1k", "1-5k", "5-20k", "20-50k", ">50k"],
-  target:   ["", "rail", "power", "comms", "gov", "transport", "other"],
+  target:   ["", "rail", "power", "comms", "gov", "military", "transport", "other"],
   outcome:  ["", "refused", "reported", "lawyer", "ongoing"]
 };
 
@@ -121,9 +121,9 @@ const LBL = {
   age: { "14-17": "14–17 лет", "18-25": "18–25 лет", "26-45": "26–45 лет", "46+": "46 лет и старше" },
   platform: { telegram: "Telegram", whatsapp: "WhatsApp", vk: "ВКонтакте", game: "Игровой чат",
               dating: "Сервис знакомств", sms: "СМС или звонок", other: "Иное" },
-  payment: { crypto: "Криптовалюта", card: "Перевод на карту", cash: "Наличные", promise: "Обещали, не перевели" },
+  payment: { crypto: "Криптовалюта", card: "Перевод на карту", cash: "Наличные", promise: "Обещали, не перевели", other: "Иное" },
   target: { rail: "Железная дорога", power: "Энергетика", comms: "Связь и вышки",
-            gov: "Госорган, военкомат", transport: "Транспорт", other: "Иной объект" },
+            gov: "Здание госоргана", military: "Военкомат", transport: "Транспорт", other: "Иной объект" },
   tech: { euphem: "Эвфемизация", salami: "Дробление", legit: "Ложная легитимность", normal: "Нормализация",
           debt: "Крючок обязательства", isolate: "Изоляция", urgency: "Срочность",
           impunity: "Ложная безнаказанность", weus: "Ложная общность", devalue: "Обесценивание объекта",

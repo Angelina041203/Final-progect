@@ -211,7 +211,7 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
 .scale-shell { padding: var(--sp-6) var(--sp-5) var(--sp-5); overflow-x: auto; }
 .scale { min-width: 660px; position: relative; margin-top: var(--sp-6); }
 .scale-rule { position: absolute; left: 0; right: 0; top: 38px; height: 1px; background: var(--line-strong); }
-.scale-track { display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+.scale-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; }
 
 .stage { position: relative; padding-right: var(--sp-4); }
 .stage .tick { position: relative; height: 78px; }
@@ -254,11 +254,19 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
   white-space: nowrap; background: var(--surface); padding: 0 var(--sp-2);
 }
 
-/* ---------- 7. Чипы ------------------------------------------------------- */
-.chiprow { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+/* ---------- 7. Чипы ---------------------------------------------------------
+   Сетка в шесть колонок — те же самые шесть, что у .scale-track выше,
+   чтобы чип ручного выбора стоял ровно под своей отметкой на шкале,
+   а не расползался как попало во flex-wrap. */
+/* Без grid-gap: колонки должны быть побитово того же размера, что у
+   .scale-track (тоже без gap), иначе чип со временем «уезжает» от своей
+   отметки на шкале. Промежуток между чипами — через margin у самого чипа,
+   он не входит в ширину дорожки и на выравнивание колонок не влияет. */
+.chiprow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: var(--sp-3) 0 0; }
 .chip {
   border: 1px solid var(--line-strong); background: var(--surface);
-  padding: 7px 13px; border-radius: var(--radius-pill);
+  text-align: center; white-space: normal; line-height: 1.25; overflow-wrap: break-word;
+  margin: 0 4px; padding: 7px 6px; border-radius: var(--radius-pill);
   cursor: pointer; font-size: 14px;
   transition: all var(--dur) var(--ease);
 }
@@ -356,6 +364,8 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
 .acard .note { font-size: 14px; background: var(--accent-soft); border-radius: 3px; padding: 10px 12px; }
 .acard .note b { color: var(--accent); }
 .acard .more { font-size: var(--t-sm); color: var(--accent); margin-top: auto; }
+.auth-card { cursor: default; }
+.auth-link { margin-top: auto; align-self: flex-start; }
 
 /* ---------- 11. Чек-лист --------------------------------------------------- */
 ol.steps { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
@@ -474,6 +484,17 @@ pre.doc {
 #statusbar .sb-stage { font-family: var(--font-label); text-transform: uppercase; letter-spacing: .09em; font-weight: 700; font-size: 14px; }
 #statusbar .sb-verdict { font-size: 14px; color: var(--ink-2); flex: 1 1 200px; }
 #statusbar .sb-up { margin-left: auto; }
+
+/* ---------- 15a. Кнопка поддержки ------------------------------------------- */
+#support {
+  position: fixed; right: 18px; bottom: 66px; z-index: 65;
+  background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
+  padding: 8px 14px; cursor: pointer; font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-2); text-decoration: none;
+  transition: all var(--dur) var(--ease);
+}
+#support:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 
 /* ---------- 16. Кнопка экстренного выхода ---------------------------------- */
 #panic {
